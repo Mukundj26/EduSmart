@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -14,8 +14,9 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Sparkles, BrainCircuit, Lightbulb, ThumbsUp, XCircle, BookOpen, Video, RefreshCw } from 'lucide-react';
+import { Loader2, Sparkles, BrainCircuit, Lightbulb, ThumbsUp, XCircle, BookOpen, Video, RefreshCw, Mic, MicOff } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
 
 const TopicFormSchema = z.object({
   topic: z.string().min(3, 'Topic must be at least 3 characters long.'),
@@ -51,6 +52,21 @@ export function PersonalizedTutor() {
     resolver: zodResolver(AnswerFormSchema),
     defaultValues: { answer: '' },
   });
+
+  const { transcript: topicTranscript, isListening: isListeningTopic, startListening: startListeningTopic, stopListening: stopListeningTopic } = useSpeechRecognition();
+  const { transcript: answerTranscript, isListening: isListeningAnswer, startListening: startListeningAnswer, stopListening: stopListeningAnswer } = useSpeechRecognition();
+
+  useEffect(() => {
+    if (topicTranscript) {
+      topicForm.setValue('topic', topicTranscript);
+    }
+  }, [topicTranscript, topicForm]);
+  
+  useEffect(() => {
+    if (answerTranscript) {
+      answerForm.setValue('answer', answerTranscript);
+    }
+  }, [answerTranscript, answerForm]);
 
   async function onTopicSubmit(data: z.infer<typeof TopicFormSchema>) {
     setIsLoading(true);
@@ -187,7 +203,19 @@ export function PersonalizedTutor() {
                     <FormItem>
                       <FormLabel>Topic</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Photosynthesis, World War II, React hooks" {...field} />
+                        <div className="relative">
+                          <Input placeholder="e.g., Photosynthesis, World War II..." {...field} className="pr-12"/>
+                           <Button 
+                              type="button"
+                              variant="ghost" 
+                              size="icon" 
+                              onClick={isListeningTopic ? stopListeningTopic : startListeningTopic}
+                              className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8"
+                            >
+                            {isListeningTopic ? <MicOff className="h-5 w-5 text-destructive" /> : <Mic className="h-5 w-5 text-muted-foreground" />}
+                            <span className="sr-only">Enter topic by voice</span>
+                          </Button>
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -367,7 +395,20 @@ export function PersonalizedTutor() {
                         <FormItem>
                           <FormLabel className="sr-only">Your Answer</FormLabel>
                           <FormControl>
-                            <Input placeholder="Type your answer here..." {...field} disabled={isLoading || !!feedback} />
+                            <div className="relative">
+                              <Input placeholder="Type your answer here..." {...field} disabled={isLoading || !!feedback} className="pr-12"/>
+                              <Button 
+                                type="button"
+                                variant="ghost" 
+                                size="icon" 
+                                onClick={isListeningAnswer ? stopListeningAnswer : startListeningAnswer}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8"
+                                disabled={isLoading || !!feedback}
+                              >
+                                {isListeningAnswer ? <MicOff className="h-5 w-5 text-destructive" /> : <Mic className="h-5 w-5 text-muted-foreground" />}
+                                <span className="sr-only">Enter answer by voice</span>
+                              </Button>
+                            </div>
                           </FormControl>
                           <FormMessage />
                         </FormItem>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -11,8 +12,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Map, Briefcase, Sparkles, Check, School, Info, ListPlus } from 'lucide-react';
+import { Loader2, Map, Briefcase, Sparkles, Check, School, Info, ListPlus, Mic, MicOff } from 'lucide-react';
 import Link from 'next/link';
+import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
+import { useEffect } from 'react';
+
 
 type Task = {
   id: number;
@@ -43,6 +47,14 @@ export function CareerRoadmap() {
     resolver: zodResolver(FormSchema),
     defaultValues: { jobRole: '' },
   });
+
+  const { transcript, isListening, startListening, stopListening } = useSpeechRecognition();
+
+  useEffect(() => {
+    if (transcript) {
+      form.setValue('jobRole', transcript);
+    }
+  }, [transcript, form]);
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
     setIsLoading(true);
@@ -123,7 +135,19 @@ export function CareerRoadmap() {
                             <FormItem>
                                 <FormLabel className="sr-only">Job Role</FormLabel>
                                 <FormControl>
-                                <Input placeholder="e.g., Software Engineer, Graphic Designer..." {...field} />
+                                  <div className="relative">
+                                    <Input placeholder="e.g., Software Engineer, Graphic Designer..." {...field} className="pr-12"/>
+                                     <Button 
+                                      type="button"
+                                      variant="ghost" 
+                                      size="icon" 
+                                      onClick={isListening ? stopListening : startListening} 
+                                      className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8"
+                                      >
+                                      {isListening ? <MicOff className="h-5 w-5 text-destructive" /> : <Mic className="h-5 w-5 text-muted-foreground" />}
+                                      <span className="sr-only">Search by voice</span>
+                                    </Button>
+                                  </div>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>

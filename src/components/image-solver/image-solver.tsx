@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -11,9 +12,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Sparkles, Wand, Upload, Check, Info } from 'lucide-react';
+import { Loader2, Sparkles, Wand, Upload, Check, Info, Mic, MicOff } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
+
 
 const FormSchema = z.object({
   prompt: z.string().optional(),
@@ -46,6 +49,13 @@ export function ImageSolver() {
   });
   
   const watchedImage = form.watch("image");
+  const { transcript, isListening, startListening, stopListening } = useSpeechRecognition();
+
+  useEffect(() => {
+    if (transcript) {
+      form.setValue('prompt', transcript);
+    }
+  }, [transcript, form]);
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
     setIsLoading(true);
@@ -130,7 +140,19 @@ export function ImageSolver() {
                   <FormItem>
                     <FormLabel>Additional Prompt (Optional)</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., 'Explain it like I'm 10' or 'Focus on the algebra'" {...field} />
+                      <div className="relative">
+                        <Input placeholder="e.g., 'Explain it like I'm 10' or 'Focus on the algebra'" {...field} className="pr-12"/>
+                          <Button 
+                            type="button"
+                            variant="ghost" 
+                            size="icon" 
+                            onClick={isListening ? stopListening : startListening}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8"
+                            >
+                            {isListening ? <MicOff className="h-5 w-5 text-destructive" /> : <Mic className="h-5 w-5 text-muted-foreground" />}
+                            <span className="sr-only">Add prompt by voice</span>
+                          </Button>
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>

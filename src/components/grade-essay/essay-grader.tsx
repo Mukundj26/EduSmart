@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -12,8 +13,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Loader2, Sparkles, Star, MessageSquareQuote } from 'lucide-react';
+import { Loader2, Sparkles, Star, MessageSquareQuote, Mic, MicOff } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
+import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
 
 const FormSchema = z.object({
   essay: z.string().min(50, 'Essay must be at least 50 characters long.'),
@@ -24,10 +26,19 @@ export function EssayGrader() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
+  const { transcript, isListening, startListening, stopListening } = useSpeechRecognition({ continuous: true });
+
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: { essay: '' },
   });
+
+  useEffect(() => {
+    if (transcript) {
+      form.setValue('essay', form.getValues('essay') + ' ' + transcript);
+    }
+  }, [transcript, form]);
+
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
     setIsLoading(true);
@@ -63,10 +74,22 @@ export function EssayGrader() {
                 name="essay"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="sr-only">Essay</FormLabel>
+                    <div className="flex justify-between items-center">
+                      <FormLabel>Your Essay</FormLabel>
+                      <Button 
+                        type="button" 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={isListening ? stopListening : startListening}
+                        disabled={isLoading}
+                      >
+                          {isListening ? <MicOff className="mr-2 h-4 w-4 text-destructive" /> : <Mic className="mr-2 h-4 w-4" />}
+                          {isListening ? 'Stop Dictating' : 'Dictate Essay'}
+                      </Button>
+                    </div>
                     <FormControl>
                       <Textarea
-                        placeholder="Paste or write your essay here..."
+                        placeholder="Paste or write your essay here... or use the dictate button!"
                         className="min-h-[300px] resize-y"
                         {...field}
                       />

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -9,8 +10,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ListTodo, Trash2, Plus, Info } from 'lucide-react';
+import { ListTodo, Trash2, Plus, Info, Mic, MicOff } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
 
 const TaskSchema = z.object({
   text: z.string().min(3, 'Task must be at least 3 characters long.').max(100, 'Task must be 100 characters or less.'),
@@ -25,6 +27,18 @@ type Task = {
 export function TaskManager() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all');
+  
+  const { transcript, isListening, startListening, stopListening } = useSpeechRecognition();
+  const form = useForm<z.infer<typeof TaskSchema>>({
+    resolver: zodResolver(TaskSchema),
+    defaultValues: { text: '' },
+  });
+
+  useEffect(() => {
+    if (transcript) {
+      form.setValue('text', transcript);
+    }
+  }, [transcript, form]);
 
   useEffect(() => {
     try {
@@ -45,10 +59,7 @@ export function TaskManager() {
     }
   }, [tasks]);
 
-  const form = useForm<z.infer<typeof TaskSchema>>({
-    resolver: zodResolver(TaskSchema),
-    defaultValues: { text: '' },
-  });
+
 
   function onSubmit(data: z.infer<typeof TaskSchema>) {
     const newTask: Task = {
@@ -103,7 +114,19 @@ export function TaskManager() {
                   <FormItem className="flex-grow">
                     <FormLabel className="sr-only">New Task</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Review Chapter 4 of Algebra" {...field} />
+                     <div className="relative">
+                        <Input placeholder="e.g., Review Chapter 4 of Algebra" {...field} className="pr-10" />
+                         <Button 
+                          type="button"
+                          variant="ghost" 
+                          size="icon" 
+                          onClick={isListening ? stopListening : startListening}
+                          className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8"
+                          >
+                          {isListening ? <MicOff className="h-5 w-5 text-destructive" /> : <Mic className="h-5 w-5 text-muted-foreground" />}
+                          <span className="sr-only">Add task by voice</span>
+                        </Button>
+                      </div>
                     </FormControl>
                     <FormMessage className="pt-1"/>
                   </FormItem>
