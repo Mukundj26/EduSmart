@@ -4,10 +4,12 @@ import { gradeEssay } from '@/ai/flows/grade-essay';
 import { provideInstantFeedback } from '@/ai/flows/provide-instant-feedback';
 import { generateQuestion } from '@/ai/flows/generate-question';
 import { generateLearningContent } from '@/ai/flows/generate-learning-content';
+import { solveImageProblem } from '@/ai/flows/solve-image-problem';
 import type { GradeEssayInput, GradeEssayOutput } from '@/ai/flows/grade-essay';
 import type { ProvideInstantFeedbackInput, ProvideInstantFeedbackOutput } from '@/ai/flows/provide-instant-feedback';
 import type { GenerateQuestionInput, GenerateQuestionOutput } from '@/ai/flows/generate-question';
 import type { GenerateLearningContentInput, GenerateLearningContentOutput } from '@/ai/flows/generate-learning-content';
+import type { SolveImageProblemInput, SolveImageProblemOutput } from '@/ai/flows/solve-image-problem';
 
 export async function handleGradeEssay(input: GradeEssayInput): Promise<{ success: true, data: GradeEssayOutput } | { success: false, error: string }> {
   try {
@@ -46,5 +48,15 @@ export async function handleGenerateLearningContent(input: GenerateLearningConte
   } catch (error) {
     console.error('Error generating learning content:', error);
     return { success: false, error: 'An unexpected error occurred while generating learning content.' };
+  }
+}
+
+export async function handleSolveImageProblem(input: SolveImageProblemInput): Promise<{ success: true, data: SolveImageProblemOutput } | { success: false, error: string }> {
+  try {
+    const result = await solveImageProblem(input);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error('Error solving image problem:', error);
+    return { success: false, error: 'An unexpected error occurred while solving the image problem.' };
   }
 }
