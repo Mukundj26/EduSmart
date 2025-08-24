@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from 'react';
-import { Award, Brain, Code, Palette, Rocket, Search } from 'lucide-react';
+import { Award, Brain, Code, Palette, Rocket, Search, ShieldCheck, Sigma, GanttChart } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -41,6 +41,30 @@ const courses = [
     progress: 20,
     icon: Rocket,
     tags: ["Marketing", "SEO"],
+  },
+   {
+    title: "Data Science with Python",
+    provider: "Data Insights Co.",
+    description: "Dive deep into data analysis, visualization, and machine learning using Python.",
+    progress: 55,
+    icon: Sigma,
+    tags: ["Data Science", "Python"],
+  },
+  {
+    title: "Agile Project Management",
+    provider: "Productivity Plus",
+    description: "Master Scrum, Kanban, and other agile methodologies to deliver projects efficiently.",
+    progress: 0,
+    icon: GanttChart,
+    tags: ["Agile", "Project Management"],
+  },
+   {
+    title: "Cybersecurity Essentials",
+    provider: "SecureNet Academy",
+    description: "Protect systems, networks, and programs from digital attacks with these core skills.",
+    progress: 15,
+    icon: ShieldCheck,
+    tags: ["Security", "Cybersecurity"],
   },
 ];
 
