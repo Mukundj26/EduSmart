@@ -1,10 +1,13 @@
+
 "use client";
 
-import { Award, Brain, Code, Palette, Rocket } from 'lucide-react';
+import { useState } from 'react';
+import { Award, Brain, Code, Palette, Rocket, Search } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { Input } from '@/components/ui/input';
 
 const courses = [
   {
@@ -42,6 +45,17 @@ const courses = [
 ];
 
 export function CoursesList() {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredCourses = courses.filter(course => {
+    const query = searchQuery.toLowerCase();
+    return (
+      course.title.toLowerCase().includes(query) ||
+      course.description.toLowerCase().includes(query) ||
+      course.tags.some(tag => tag.toLowerCase().includes(query))
+    );
+  });
+
   return (
     <div className="space-y-8">
       <div className="text-center">
@@ -51,8 +65,21 @@ export function CoursesList() {
         </p>
       </div>
 
+       <div className="flex justify-center">
+        <div className="relative w-full max-w-lg">
+          <Input 
+            type="text"
+            placeholder="Search for courses..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10"
+          />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+        </div>
+      </div>
+
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {courses.map((course, index) => (
+        {filteredCourses.map((course, index) => (
           <Card key={index} className="shadow-lg flex flex-col">
             <CardHeader>
               <div className="flex items-start justify-between">
@@ -81,6 +108,12 @@ export function CoursesList() {
           </Card>
         ))}
       </div>
+      {filteredCourses.length === 0 && (
+        <div className="text-center text-muted-foreground py-10">
+          <p className="text-lg font-semibold">No courses found</p>
+          <p>Try adjusting your search term.</p>
+        </div>
+      )}
     </div>
   );
 }
