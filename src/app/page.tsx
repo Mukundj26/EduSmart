@@ -44,11 +44,11 @@ export default function LoginPage() {
               <Label htmlFor="password">Password</Label>
               <Input id="password" type="password" />
             </div>
-            <Link href="/dashboard" passHref>
-              <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+            <Button asChild className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+              <Link href="/dashboard">
                 Sign In
-              </Button>
-            </Link>
+              </Link>
+            </Button>
             <p className="text-center text-sm text-muted-foreground">
               Don't have an account?{' '}
               <Link href="/signup" className="font-semibold text-primary hover:underline">

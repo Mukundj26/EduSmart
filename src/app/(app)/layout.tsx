@@ -47,15 +47,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <SidebarMenu className="flex-1 px-4">
             {navItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href} legacyBehavior passHref>
-                  <SidebarMenuButton
-                    isActive={pathname === item.href}
-                    tooltip={item.label}
-                  >
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === item.href}
+                  tooltip={item.label}
+                >
+                  <Link href={item.href}>
                     <item.icon />
                     <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </Link>
+                  </Link>
+                </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
@@ -71,15 +72,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   mukund@example.com
                 </p>
               </div>
-              <Link href="/login" legacyBehavior passHref>
-                <SidebarMenuButton
-                  variant="ghost"
-                  className="group-data-[collapsible=icon]:!w-10 group-data-[collapsible=icon]:!h-10 shrink-0"
-                  tooltip="Log Out"
-                >
+              <SidebarMenuButton
+                asChild
+                variant="ghost"
+                className="group-data-[collapsible=icon]:!w-10 group-data-[collapsible=icon]:!h-10 shrink-0"
+                tooltip="Log Out"
+              >
+                <Link href="/login">
                   <LogOut />
-                </SidebarMenuButton>
-              </Link>
+                </Link>
+              </SidebarMenuButton>
             </div>
           </SidebarFooter>
         </SidebarContent>
