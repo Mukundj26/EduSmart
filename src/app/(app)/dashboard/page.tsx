@@ -1,4 +1,4 @@
-import { Award, Book, Lightbulb, Target, BrainCircuit, Camera, Map, ListTodo } from 'lucide-react';
+import { Award, Book, Lightbulb, Target, Camera, Map, ListTodo, BookOpen } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,7 +6,7 @@ import ProgressChart from '@/components/dashboard/progress-chart';
 import Link from 'next/link';
 
 const quickActions = [
-  { href: "/tutor", label: "Personalized Tutor", icon: BrainCircuit, description: "Get AI-powered notes & quizzes" },
+  { href: "/learn", label: "Learning Session", icon: BookOpen, description: "Get AI-powered notes & quizzes" },
   { href: "/image-solver", label: "Image Solver", icon: Camera, description: "Solve problems from photos" },
   { href: "/career-roadmap", label: "Career Roadmap", icon: Map, description: "Plan your future career path" },
   { href: "/certifications", label: "Certifications", icon: Award, description: "Browse available courses" },
