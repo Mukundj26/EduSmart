@@ -200,6 +200,8 @@ export function PersonalizedTutor() {
                           <SelectItem value="French">French</SelectItem>
                           <SelectItem value="German">German</SelectItem>
                           <SelectItem value="Mandarin">Mandarin</SelectItem>
+                          <SelectItem value="Hindi">Hindi</SelectItem>
+                          <SelectItem value="Marathi">Marathi</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -314,16 +316,10 @@ export function PersonalizedTutor() {
                 Instant Feedback
               </AlertTitle>
               <AlertDescription className="prose prose-sm dark:prose-invert">
-                <ReactMarkdown>{feedback.message}</ReactMarkdown>
+                {feedback.message}
               </AlertDescription>
             </Alert>
-          )}
-
-        {!learningContent && !isLoading && (
-            <div className="flex flex-col items-center justify-center h-48 text-center border-2 border-dashed rounded-lg p-4">
-                <p className="text-muted-foreground">Choose a topic to begin your personalized learning session!</p>
-            </div>
-        )}
+         )}
       </div>
     </div>
   );
