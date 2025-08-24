@@ -11,8 +11,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import {googleAI} from '@genkit-ai/googleai';
-import {toBase64} from '@/lib/utils';
-import * as fs from 'fs';
+import * as fs from 'fs/promises';
 import {Readable} from 'stream';
 
 const GenerateVideoInputSchema = z.object({
@@ -41,12 +40,17 @@ async function downloadVideo(video: any, path: string) {
     throw new Error('Failed to fetch video');
   }
 
+  const fileStream = (await import('fs')).createWriteStream(path);
   return new Promise((resolve, reject) => {
-    const dest = fs.createWriteStream(path);
-    Readable.from(videoDownloadResponse.body).pipe(dest);
-    dest.on('finish', resolve);
-    dest.on('error', reject);
+    Readable.from(videoDownloadResponse.body).pipe(fileStream);
+    fileStream.on('finish', resolve);
+    fileStream.on('error', reject);
   });
+}
+
+async function toBase64(filePath: string): Promise<string> {
+  const data = await fs.readFile(filePath);
+  return data.toString('base64');
 }
 
 export async function generateVideo(
@@ -84,7 +88,7 @@ export async function generateVideo(
   const tempFilePath = `/tmp/${Date.now()}.mp4`;
   await downloadVideo(video, tempFilePath);
   const base64Video = await toBase64(tempFilePath);
-  fs.unlinkSync(tempFilePath); // Clean up the temporary file
+  await fs.unlink(tempFilePath); // Clean up the temporary file
 
   return {
     videoUrl: `data:video/mp4;base64,${base64Video}`,
