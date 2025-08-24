@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LogOut,
   Settings,
+  BrainCircuit
 } from "lucide-react";
 
 import {
@@ -30,6 +31,7 @@ const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/learn", label: "Learning Session", icon: BookOpen },
   { href: "/grade-essay", label: "Essay Grader", icon: FileText },
+  { href: "/tutor", label: "Personalized Tutor", icon: BrainCircuit },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {

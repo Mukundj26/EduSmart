@@ -2,8 +2,10 @@
 
 import { gradeEssay } from '@/ai/flows/grade-essay';
 import { provideInstantFeedback } from '@/ai/flows/provide-instant-feedback';
+import { generateQuestion } from '@/ai/flows/generate-question';
 import type { GradeEssayInput, GradeEssayOutput } from '@/ai/flows/grade-essay';
 import type { ProvideInstantFeedbackInput, ProvideInstantFeedbackOutput } from '@/ai/flows/provide-instant-feedback';
+import type { GenerateQuestionInput, GenerateQuestionOutput } from '@/ai/flows/generate-question';
 
 export async function handleGradeEssay(input: GradeEssayInput): Promise<{ success: true, data: GradeEssayOutput } | { success: false, error: string }> {
   try {
@@ -22,5 +24,15 @@ export async function handleProvideFeedback(input: ProvideInstantFeedbackInput):
   } catch (error) {
     console.error('Error providing feedback:', error);
     return { success: false, error: 'An unexpected error occurred while providing feedback.' };
+  }
+}
+
+export async function handleGenerateQuestion(input: GenerateQuestionInput): Promise<{ success: true, data: GenerateQuestionOutput } | { success: false, error: string }> {
+  try {
+    const result = await generateQuestion(input);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error('Error generating question:', error);
+    return { success: false, error: 'An unexpected error occurred while generating the question.' };
   }
 }
