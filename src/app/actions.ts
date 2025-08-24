@@ -5,13 +5,13 @@ import { provideInstantFeedback } from '@/ai/flows/provide-instant-feedback';
 import { generateQuestion } from '@/ai/flows/generate-question';
 import { generateLearningContent } from '@/ai/flows/generate-learning-content';
 import { solveImageProblem } from '@/ai/flows/solve-image-problem';
-import { generateVideo } from '@/ai/flows/generate-video';
+import { findYoutubeVideo } from '@/ai/flows/find-youtube-video';
 import type { GradeEssayInput, GradeEssayOutput } from '@/ai/flows/grade-essay';
 import type { ProvideInstantFeedbackInput, ProvideInstantFeedbackOutput } from '@/ai/flows/provide-instant-feedback';
 import type { GenerateQuestionInput, GenerateQuestionOutput } from '@/ai/flows/generate-question';
 import type { GenerateLearningContentInput, GenerateLearningContentOutput } from '@/ai/flows/generate-learning-content';
 import type { SolveImageProblemInput, SolveImageProblemOutput } from '@/ai/flows/solve-image-problem';
-import type { GenerateVideoInput, GenerateVideoOutput } from '@/ai/flows/generate-video';
+import type { FindYoutubeVideoInput, FindYoutubeVideoOutput } from '@/ai/flows/find-youtube-video';
 
 
 export async function handleGradeEssay(input: GradeEssayInput): Promise<{ success: true, data: GradeEssayOutput } | { success: false, error: string }> {
@@ -64,13 +64,13 @@ export async function handleSolveImageProblem(input: SolveImageProblemInput): Pr
   }
 }
 
-export async function handleGenerateVideo(input: GenerateVideoInput): Promise<{ success: true, data: GenerateVideoOutput } | { success: false, error: string }> {
+export async function handleFindYoutubeVideo(input: FindYoutubeVideoInput): Promise<{ success: true, data: FindYoutubeVideoOutput } | { success: false, error: string }> {
   try {
-    const result = await generateVideo(input);
+    const result = await findYoutubeVideo(input);
     return { success: true, data: result };
   } catch (e: any) {
-    console.error('Error generating video:', e);
+    console.error('Error finding YouTube video:', e);
     const error = e as Error;
-    return { success: false, error: error.message || 'An unexpected error occurred while generating the video.' };
+    return { success: false, error: error.message || 'An unexpected error occurred while finding the video.' };
   }
 }

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { handleGenerateQuestion, handleProvideFeedback, handleGenerateLearningContent, handleGenerateVideo } from '@/app/actions';
+import { handleGenerateQuestion, handleProvideFeedback, handleGenerateLearningContent, handleFindYoutubeVideo } from '@/app/actions';
 import type { GenerateQuestionOutput } from '@/ai/flows/generate-question';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -29,7 +29,7 @@ const AnswerFormSchema = z.object({
 
 type QuestionState = GenerateQuestionOutput & { topic: string; difficulty: 'easy' | 'medium' | 'hard'; language: string; };
 type LearningContentState = { notes: string };
-type VideoState = { videoUrl: string };
+type VideoState = { videoId: string };
 
 export function PersonalizedTutor() {
   const [learningContent, setLearningContent] = useState<LearningContentState | null>(null);
@@ -96,18 +96,18 @@ export function PersonalizedTutor() {
     setIsLoading(false);
   }
 
-  async function onGenerateVideo() {
+  async function onFindVideo() {
     const topicData = topicForm.getValues();
     setIsGeneratingVideo(true);
     setVideo(null);
 
-    const response = await handleGenerateVideo({ topic: topicData.topic });
+    const response = await handleFindYoutubeVideo({ topic: topicData.topic });
     if (response.success) {
       setVideo(response.data);
     } else {
       toast({
         variant: "destructive",
-        title: "Error Generating Video",
+        title: "Error Finding Video",
         description: response.error,
       });
     }
@@ -268,9 +268,9 @@ export function PersonalizedTutor() {
                    <ReactMarkdown>{learningContent.notes}</ReactMarkdown>
                 </CardContent>
                 <CardFooter className="flex flex-col sm:flex-row gap-2">
-                    <Button onClick={onGenerateVideo} className="w-full" disabled={isGeneratingVideo}>
+                    <Button onClick={onFindVideo} className="w-full" disabled={isGeneratingVideo}>
                          {isGeneratingVideo ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Video className="mr-2 h-4 w-4"/>}
-                         {isGeneratingVideo ? 'Generating Video...' : 'Watch a Video Explanation'}
+                         {isGeneratingVideo ? 'Finding Video...' : 'Watch a Video Explanation'}
                     </Button>
                     {currentStep === 'content' && (
                         <Button onClick={onGenerateQuestion} className="w-full" disabled={isLoading}>
@@ -287,19 +287,37 @@ export function PersonalizedTutor() {
             <CardContent className="pt-6">
               <div className="flex flex-col items-center justify-center h-48 space-y-4">
                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                <p className="text-muted-foreground">Generating your video... This may take a moment.</p>
+                <p className="text-muted-foreground">Finding a relevant video... This may take a moment.</p>
               </div>
             </CardContent>
           </Card>
         )}
 
-        {video && (
+        {video && video.videoId && (
             <Card className="shadow-2xl animate-in fade-in-50 duration-500">
                 <CardHeader>
                     <CardTitle className="font-headline text-xl flex items-center gap-2"><Video className="text-accent"/>Video Explanation</CardTitle>
                 </CardHeader>
                 <CardContent>
-                   <video controls src={video.videoUrl} className="w-full rounded-lg" />
+                    <iframe
+                        className="w-full aspect-video rounded-lg"
+                        src={`https://www.youtube.com/embed/${video.videoId}`}
+                        title="YouTube video player"
+                        frameBorder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                    ></iframe>
+                </CardContent>
+            </Card>
+        )}
+        
+        {video && !video.videoId && (
+             <Card className="shadow-2xl animate-in fade-in-50 duration-500">
+                <CardHeader>
+                    <CardTitle className="font-headline text-xl flex items-center gap-2"><Video className="text-accent"/>Video Explanation</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p>Sorry, I couldn't find a relevant YouTube video for this topic. Please try another topic.</p>
                 </CardContent>
             </Card>
         )}
