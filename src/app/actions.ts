@@ -6,12 +6,14 @@ import { generateQuestion } from '@/ai/flows/generate-question';
 import { generateLearningContent } from '@/ai/flows/generate-learning-content';
 import { solveImageProblem } from '@/ai/flows/solve-image-problem';
 import { findYoutubeVideo } from '@/ai/flows/find-youtube-video';
+import { generateCareerRoadmap } from '@/ai/flows/generate-career-roadmap';
 import type { GradeEssayInput, GradeEssayOutput } from '@/ai/flows/grade-essay';
 import type { ProvideInstantFeedbackInput, ProvideInstantFeedbackOutput } from '@/ai/flows/provide-instant-feedback';
 import type { GenerateQuestionInput, GenerateQuestionOutput } from '@/ai/flows/generate-question';
 import type { GenerateLearningContentInput, GenerateLearningContentOutput } from '@/ai/flows/generate-learning-content';
 import type { SolveImageProblemInput, SolveImageProblemOutput } from '@/ai/flows/solve-image-problem';
 import type { FindYoutubeVideoInput, FindYoutubeVideoOutput } from '@/ai/flows/find-youtube-video';
+import type { GenerateCareerRoadmapInput, GenerateCareerRoadmapOutput } from '@/ai/flows/generate-career-roadmap';
 
 
 export async function handleGradeEssay(input: GradeEssayInput): Promise<{ success: true, data: GradeEssayOutput } | { success: false, error: string }> {
@@ -72,5 +74,15 @@ export async function handleFindYoutubeVideo(input: FindYoutubeVideoInput): Prom
     console.error('Error finding YouTube video:', e);
     const error = e as Error;
     return { success: false, error: error.message || 'An unexpected error occurred while finding the video.' };
+  }
+}
+
+export async function handleGenerateCareerRoadmap(input: GenerateCareerRoadmapInput): Promise<{ success: true, data: GenerateCareerRoadmapOutput } | { success: false, error: string }> {
+  try {
+    const result = await generateCareerRoadmap(input);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error('Error generating career roadmap:', error);
+    return { success: false, error: 'An unexpected error occurred while generating the career roadmap.' };
   }
 }

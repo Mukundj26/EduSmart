@@ -1,0 +1,163 @@
+"use client";
+
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { handleGenerateCareerRoadmap } from '@/app/actions';
+import type { GenerateCareerRoadmapOutput } from '@/ai/flows/generate-career-roadmap';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2, Map, Briefcase, Sparkles, Check, School, Info } from 'lucide-react';
+import Link from 'next/link';
+
+const FormSchema = z.object({
+  jobRole: z.string().min(3, 'Job role must be at least 3 characters long.'),
+});
+
+const popularRoles = [
+    "Full-Stack Developer",
+    "Data Scientist",
+    "UI/UX Designer",
+    "Digital Marketer",
+    "Product Manager",
+    "Cybersecurity Analyst",
+];
+
+
+export function CareerRoadmap() {
+  const [roadmap, setRoadmap] = useState<GenerateCareerRoadmapOutput | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
+
+  const form = useForm<z.infer<typeof FormSchema>>({
+    resolver: zodResolver(FormSchema),
+    defaultValues: { jobRole: '' },
+  });
+
+  async function onSubmit(data: z.infer<typeof FormSchema>) {
+    setIsLoading(true);
+    setRoadmap(null);
+
+    const response = await handleGenerateCareerRoadmap({ jobRole: data.jobRole });
+
+    if (response.success) {
+      setRoadmap(response.data);
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: response.error,
+      });
+    }
+
+    setIsLoading(false);
+  }
+
+  const handlePopularRoleClick = (role: string) => {
+    form.setValue('jobRole', role);
+    onSubmit({ jobRole: role });
+  }
+
+  return (
+    <div className="space-y-8">
+        <div className="text-center">
+            <h1 className="text-3xl font-bold font-headline tracking-tight flex items-center justify-center gap-2">
+                <Map className="w-8 h-8 text-primary"/>
+                AI-Powered Career Roadmap
+            </h1>
+            <p className="text-muted-foreground mt-2 max-w-2xl mx-auto">
+                Enter your desired job role, and our AI will generate a personalized step-by-step guide to help you achieve your career goals.
+            </p>
+        </div>
+
+        <Card className="max-w-2xl mx-auto shadow-2xl">
+            <CardHeader>
+                <CardTitle className="font-headline flex items-center gap-2"><Briefcase /> What's Your Dream Job?</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                        <FormField
+                            control={form.control}
+                            name="jobRole"
+                            render={({ field }) => (
+                            <FormItem>
+                                <FormLabel className="sr-only">Job Role</FormLabel>
+                                <FormControl>
+                                <Input placeholder="e.g., Software Engineer, Graphic Designer..." {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                            )}
+                        />
+                        <Button type="submit" className="w-full" disabled={isLoading}>
+                            {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                            Generate My Roadmap
+                        </Button>
+                    </form>
+                </Form>
+                 <div className="mt-4 text-center">
+                    <p className="text-sm text-muted-foreground mb-2">Or, select a popular role:</p>
+                    <div className="flex flex-wrap gap-2 justify-center">
+                        {popularRoles.map(role => (
+                            <Button key={role} variant="outline" size="sm" onClick={() => handlePopularRoleClick(role)} disabled={isLoading}>
+                                {role}
+                            </Button>
+                        ))}
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+
+        {isLoading && (
+            <div className="flex flex-col items-center justify-center text-center space-y-4 pt-10">
+                <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                <p className="text-muted-foreground text-lg">Building your personalized roadmap...</p>
+                <p className="text-sm text-muted-foreground">This may take a moment. Great careers aren't built in a day!</p>
+            </div>
+        )}
+
+        {roadmap && (
+            <div className="mt-8 animate-in fade-in-50 duration-500">
+                 <h2 className="text-2xl font-bold font-headline text-center mb-6">Your Roadmap to Becoming a {form.getValues('jobRole')}</h2>
+                 <div className="relative pl-6 before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-primary/20">
+                    {roadmap.roadmap.map((skill, index) => (
+                        <div key={index} className="relative mb-8 pl-8">
+                            <div className="absolute -left-[3px] top-1 h-4 w-4 rounded-full bg-primary ring-4 ring-background" />
+                             <Card className="shadow-lg">
+                                <CardHeader>
+                                    <CardTitle className="font-headline flex items-center gap-2">
+                                        <Check className="text-green-500" />
+                                        Step {index + 1}: {skill.name}
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-4">
+                                    <p className="text-muted-foreground">{skill.description}</p>
+                                    <Link href={`/certifications?q=${encodeURIComponent(skill.suggestedCourseTopic)}`}>
+                                        <Button variant="secondary">
+                                            <School className="mr-2 h-4 w-4" />
+                                            Find a course on: {skill.suggestedCourseTopic}
+                                        </Button>
+                                     </Link>
+                                </CardContent>
+                            </Card>
+                        </div>
+                    ))}
+                 </div>
+            </div>
+        )}
+        
+        {!isLoading && !roadmap && (
+            <div className="text-center text-muted-foreground py-10">
+                <Info className="mx-auto h-12 w-12 text-muted-foreground/50 mb-4" />
+                <p className="text-lg font-semibold">Your roadmap awaits!</p>
+                <p>Enter a job role above to get started.</p>
+            </div>
+        )}
+    </div>
+  );
+}
