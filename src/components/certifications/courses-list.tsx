@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Award, Brain, Code, Palette, Rocket, Search, ShieldCheck, Sigma, GanttChart, Mic, MicOff } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { useSearchParams } from 'next/navigation';
 
 const courses = [
   {
@@ -70,43 +71,56 @@ const courses = [
 ];
 
 export function CoursesList() {
+  const searchParams = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
   
-  const recognitionRef = typeof window !== 'undefined' 
-    ? new (window.SpeechRecognition || window.webkitSpeechRecognition)()
-    : null;
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
 
   useEffect(() => {
-    const recognition = recognitionRef;
-    if (!recognition) return;
-
-    recognition.onresult = (event: SpeechRecognitionEvent) => {
-      const transcript = event.results[0][0].transcript;
-      setSearchQuery(transcript);
-      setIsListening(false);
-    };
-
-    recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
-      console.error("Speech recognition error", event.error);
-      toast({
-        variant: "destructive",
-        title: "Voice Search Error",
-        description: "Could not recognize speech. Please try again.",
-      });
-      setIsListening(false);
-    };
-    
-    recognition.onend = () => {
-        setIsListening(false);
+    const q = searchParams.get('q');
+    if (q) {
+      setSearchQuery(q);
     }
+  }, [searchParams]);
 
-  }, [recognitionRef, toast]);
+  useEffect(() => {
+    if (typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognitionRef.current = new SpeechRecognition();
+        const recognition = recognitionRef.current;
+
+        recognition.continuous = false;
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+
+        recognition.onresult = (event: SpeechRecognitionEvent) => {
+          const transcript = event.results[0][0].transcript;
+          setSearchQuery(transcript);
+          setIsListening(false);
+        };
+
+        recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
+          console.error("Speech recognition error", event.error);
+          toast({
+            variant: "destructive",
+            title: "Voice Search Error",
+            description: "Could not recognize speech. Please try again.",
+          });
+          setIsListening(false);
+        };
+        
+        recognition.onend = () => {
+            setIsListening(false);
+        }
+    }
+  }, [toast]);
 
 
   const handleVoiceSearch = () => {
-    if (!recognitionRef) {
+    const recognition = recognitionRef.current;
+    if (!recognition) {
        toast({
         variant: "destructive",
         title: "Unsupported Browser",
@@ -116,10 +130,10 @@ export function CoursesList() {
     }
     
     if (isListening) {
-      recognitionRef.stop();
+      recognition.stop();
       setIsListening(false);
     } else {
-      recognitionRef.start();
+      recognition.start();
       setIsListening(true);
     }
   }
