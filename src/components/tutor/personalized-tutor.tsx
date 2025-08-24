@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Sparkles, BrainCircuit, Lightbulb, ThumbsUp, XCircle, BookOpen, Video } from 'lucide-react';
+import { Loader2, Sparkles, BrainCircuit, Lightbulb, ThumbsUp, XCircle, BookOpen, Video, RefreshCw } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 
 const TopicFormSchema = z.object({
@@ -34,6 +34,7 @@ type VideoState = { videoId: string | null };
 export function PersonalizedTutor() {
   const [learningContent, setLearningContent] = useState<LearningContentState | null>(null);
   const [video, setVideo] = useState<VideoState | null>(null);
+  const [seenVideoIds, setSeenVideoIds] = useState<string[]>([]);
   const [question, setQuestion] = useState<QuestionState | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isGeneratingVideo, setIsGeneratingVideo] = useState(false);
@@ -57,6 +58,7 @@ export function PersonalizedTutor() {
     setQuestion(null);
     setFeedback(null);
     setVideo(null);
+    setSeenVideoIds([]);
     answerForm.reset();
 
     const response = await handleGenerateLearningContent(data);
@@ -96,14 +98,19 @@ export function PersonalizedTutor() {
     setIsLoading(false);
   }
 
-  async function onFindVideo() {
+  async function onFindVideo(isRefreshing = false) {
     const topicData = topicForm.getValues();
     setIsGeneratingVideo(true);
-    setVideo(null);
+    if (!isRefreshing) {
+        setVideo(null);
+    }
 
-    const response = await handleFindYoutubeVideo({ topic: topicData.topic });
+    const response = await handleFindYoutubeVideo({ topic: topicData.topic, excludeIds: seenVideoIds });
     if (response.success) {
       setVideo(response.data);
+      if (response.data.videoId) {
+        setSeenVideoIds(prev => [...prev, response.data.videoId!]);
+      }
     } else {
       toast({
         variant: "destructive",
@@ -150,6 +157,7 @@ export function PersonalizedTutor() {
     setQuestion(null);
     setFeedback(null);
     setVideo(null);
+    setSeenVideoIds([]);
     topicForm.reset({ topic: '', difficulty: 'easy', language: 'English' });
     answerForm.reset();
   }
@@ -268,7 +276,7 @@ export function PersonalizedTutor() {
                    <ReactMarkdown>{learningContent.notes}</ReactMarkdown>
                 </CardContent>
                 <CardFooter className="flex flex-col sm:flex-row gap-2">
-                    <Button onClick={onFindVideo} className="w-full" disabled={isGeneratingVideo}>
+                    <Button onClick={() => onFindVideo(false)} className="w-full" disabled={isGeneratingVideo}>
                          {isGeneratingVideo ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Video className="mr-2 h-4 w-4"/>}
                          {isGeneratingVideo ? 'Finding Video...' : 'Watch a Video Explanation'}
                     </Button>
@@ -295,8 +303,12 @@ export function PersonalizedTutor() {
 
         {video && video.videoId && (
             <Card className="shadow-2xl animate-in fade-in-50 duration-500">
-                <CardHeader>
+                <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle className="font-headline text-xl flex items-center gap-2"><Video className="text-accent"/>Video Explanation</CardTitle>
+                    <Button variant="outline" size="sm" onClick={() => onFindVideo(true)} disabled={isGeneratingVideo}>
+                        {isGeneratingVideo ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                        Find Another
+                    </Button>
                 </CardHeader>
                 <CardContent>
                     <iframe

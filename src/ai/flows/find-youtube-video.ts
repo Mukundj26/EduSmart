@@ -13,6 +13,7 @@ import {z} from 'genkit';
 
 const FindYoutubeVideoInputSchema = z.object({
   topic: z.string().describe('The topic for the educational video.'),
+  excludeIds: z.array(z.string()).optional().describe('A list of YouTube video IDs to exclude from the search results.'),
 });
 export type FindYoutubeVideoInput = z.infer<typeof FindYoutubeVideoInputSchema>;
 
@@ -34,6 +35,13 @@ const prompt = ai.definePrompt({
   prompt: `You are an expert at finding educational content on YouTube.
 Your task is to find the most relevant, high-quality, and concise educational YouTube video for the given topic.
 Return only the 11-character video ID. If no relevant video is found, return an empty string.
+
+{{#if excludeIds}}
+Please do not return any of the following video IDs:
+{{#each excludeIds}}
+- {{this}}
+{{/each}}
+{{/if}}
 
 Topic: {{{topic}}}
 `,
