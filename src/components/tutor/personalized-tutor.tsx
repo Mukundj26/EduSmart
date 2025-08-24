@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { handleGenerateQuestion, handleProvideFeedback } from '@/app/actions';
+import { handleGenerateQuestion, handleProvideFeedback, handleGenerateLearningContent } from '@/app/actions';
 import type { GenerateQuestionOutput } from '@/ai/flows/generate-question';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -13,7 +13,8 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Sparkles, BrainCircuit, Lightbulb, ThumbsUp, XCircle } from 'lucide-react';
+import { Loader2, Sparkles, BrainCircuit, Lightbulb, ThumbsUp, XCircle, BookOpen } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 
 const TopicFormSchema = z.object({
   topic: z.string().min(3, 'Topic must be at least 3 characters long.'),
@@ -25,10 +26,13 @@ const AnswerFormSchema = z.object({
 });
 
 type QuestionState = GenerateQuestionOutput & { topic: string, difficulty: 'easy' | 'medium' | 'hard' };
+type LearningContentState = { notes: string };
 
 export function PersonalizedTutor() {
+  const [learningContent, setLearningContent] = useState<LearningContentState | null>(null);
   const [question, setQuestion] = useState<QuestionState | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [currentStep, setCurrentStep] = useState<'topic' | 'content' | 'question'>('topic');
   const [feedback, setFeedback] = useState<{ type: 'correct' | 'incorrect'; message: string } | null>(null);
   const { toast } = useToast();
 
@@ -44,14 +48,16 @@ export function PersonalizedTutor() {
 
   async function onTopicSubmit(data: z.infer<typeof TopicFormSchema>) {
     setIsLoading(true);
+    setLearningContent(null);
     setQuestion(null);
     setFeedback(null);
     answerForm.reset();
 
-    const response = await handleGenerateQuestion(data);
+    const response = await handleGenerateLearningContent({ topic: data.topic });
 
     if (response.success) {
-      setQuestion({ ...response.data, topic: data.topic, difficulty: data.difficulty });
+      setLearningContent(response.data);
+      setCurrentStep('content');
     } else {
       toast({
         variant: "destructive",
@@ -60,6 +66,27 @@ export function PersonalizedTutor() {
       });
     }
 
+    setIsLoading(false);
+  }
+  
+  async function onGenerateQuestion() {
+    const topicData = topicForm.getValues();
+    setIsLoading(true);
+    setQuestion(null);
+    setFeedback(null);
+    answerForm.reset();
+
+    const response = await handleGenerateQuestion(topicData);
+    if (response.success) {
+      setQuestion({ ...response.data, ...topicData });
+      setCurrentStep('question');
+    } else {
+       toast({
+        variant: "destructive",
+        title: "Error",
+        description: response.error,
+      });
+    }
     setIsLoading(false);
   }
 
@@ -92,9 +119,18 @@ export function PersonalizedTutor() {
     setIsLoading(false);
   }
 
+  function handleTryAnotherTopic() {
+    setCurrentStep('topic');
+    setLearningContent(null);
+    setQuestion(null);
+    setFeedback(null);
+    topicForm.reset({ topic: '', difficulty: 'easy' });
+    answerForm.reset();
+  }
+
   function handleNextQuestion() {
     if (!question) return;
-    onTopicSubmit({ topic: question.topic, difficulty: question.difficulty });
+    onGenerateQuestion();
   }
 
   return (
@@ -102,73 +138,114 @@ export function PersonalizedTutor() {
       <Card className="shadow-2xl">
         <CardHeader>
           <CardTitle className="font-headline text-2xl flex items-center gap-2"><BrainCircuit className="text-primary"/>Personalized Tutor</CardTitle>
-          <CardDescription>Choose a topic and difficulty to get a personalized question from our AI tutor.</CardDescription>
+          <CardDescription>Choose a topic and difficulty to get personalized learning materials from our AI tutor.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...topicForm}>
             <form onSubmit={topicForm.handleSubmit(onTopicSubmit)} className="space-y-6">
-              <FormField
-                control={topicForm.control}
-                name="topic"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Topic</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Photosynthesis, World War II, React hooks" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={topicForm.control}
-                name="difficulty"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Difficulty</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <fieldset disabled={isLoading || currentStep !== 'topic'}>
+                <FormField
+                  control={topicForm.control}
+                  name="topic"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Topic</FormLabel>
                       <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a difficulty" />
-                        </SelectTrigger>
+                        <Input placeholder="e.g., Photosynthesis, World War II, React hooks" {...field} />
                       </FormControl>
-                      <SelectContent>
-                        <SelectItem value="easy">Easy</SelectItem>
-                        <SelectItem value="medium">Medium</SelectItem>
-                        <SelectItem value="hard">Hard</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Generate Question
-              </Button>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={topicForm.control}
+                  name="difficulty"
+                  render={({ field }) => (
+                    <FormItem className="mt-4">
+                      <FormLabel>Difficulty</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a difficulty" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="easy">Easy</SelectItem>
+                          <SelectItem value="medium">Medium</SelectItem>
+                          <SelectItem value="hard">Hard</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </fieldset>
+              {currentStep === 'topic' && (
+                <Button type="submit" className="w-full mt-6" disabled={isLoading}>
+                  {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Get Study Notes
+                </Button>
+              )}
             </form>
           </Form>
+           {currentStep !== 'topic' && (
+              <Button onClick={handleTryAnotherTopic} variant="outline" className="w-full mt-4">Try Another Topic</Button>
+            )}
         </CardContent>
       </Card>
 
       <div className="space-y-8">
-        <Card className="shadow-2xl animate-in fade-in-50 duration-500 min-h-[300px]">
-          <CardHeader>
-            <CardTitle className="font-headline text-2xl flex items-center gap-2"><Sparkles className="text-accent" />Your Question</CardTitle>
-            <CardDescription>The AI-generated question will appear below.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isLoading && !question && (
-              <div className="flex flex-col items-center justify-center h-48 space-y-4">
-                <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                <p className="text-muted-foreground">Generating your question...</p>
-              </div>
-            )}
-            {question && (
-              <div className="space-y-4">
+        {isLoading && !learningContent && (
+            <Card className="shadow-2xl animate-in fade-in-50 duration-500 min-h-[300px]">
+                 <CardContent className="pt-6">
+                    <div className="flex flex-col items-center justify-center h-48 space-y-4">
+                        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                        <p className="text-muted-foreground">Generating your study materials...</p>
+                    </div>
+                 </CardContent>
+            </Card>
+        )}
+
+        {learningContent && (
+            <Card className="shadow-2xl animate-in fade-in-50 duration-500">
+                <CardHeader>
+                    <CardTitle className="font-headline text-2xl flex items-center gap-2"><BookOpen className="text-accent"/>Study Notes: {topicForm.getValues('topic')}</CardTitle>
+                    <CardDescription>Read through these notes, then test your knowledge.</CardDescription>
+                </CardHeader>
+                <CardContent className="prose prose-sm dark:prose-invert max-w-none">
+                   <ReactMarkdown>{learningContent.notes}</ReactMarkdown>
+                </CardContent>
+                <CardFooter>
+                    {currentStep === 'content' && (
+                        <Button onClick={onGenerateQuestion} className="w-full" disabled={isLoading}>
+                             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                             I'm Ready, Give Me a Question!
+                        </Button>
+                    )}
+                </CardFooter>
+            </Card>
+        )}
+
+        {isLoading && currentStep === 'content' && (
+            <Card className="shadow-2xl animate-in fade-in-50 duration-500 min-h-[100px]">
+                 <CardContent className="pt-6">
+                    <div className="flex flex-col items-center justify-center h-24 space-y-4">
+                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                        <p className="text-muted-foreground">Generating your question...</p>
+                    </div>
+                 </CardContent>
+            </Card>
+        )}
+
+        {question && currentStep === 'question' && (
+           <Card className="shadow-2xl animate-in fade-in-50 duration-500">
+              <CardHeader>
+                <CardTitle className="font-headline text-xl flex items-center gap-2"><Sparkles className="text-accent" />Your Question</CardTitle>
+              </CardHeader>
+              <CardContent>
                 <p className="font-semibold text-lg">{question.question}</p>
                  <Form {...answerForm}>
-                  <form onSubmit={answerForm.handleSubmit(onAnswerSubmit)} className="space-y-4">
+                  <form onSubmit={answerForm.handleSubmit(onAnswerSubmit)} className="space-y-4 mt-4">
                     <FormField
                       control={answerForm.control}
                       name="answer"
@@ -182,7 +259,7 @@ export function PersonalizedTutor() {
                         </FormItem>
                       )}
                     />
-                     <CardFooter className="p-0 flex justify-end gap-2">
+                     <CardFooter className="p-0 pt-2 flex justify-end gap-2">
                         {!feedback && (
                           <Button type="submit" disabled={isLoading}>
                             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -198,27 +275,28 @@ export function PersonalizedTutor() {
                     </CardFooter>
                   </form>
                 </Form>
-              </div>
-            )}
-            {!question && !isLoading && (
-                 <div className="flex flex-col items-center justify-center h-48 text-center border-2 border-dashed rounded-lg p-4">
-                    <p className="text-muted-foreground">Choose a topic to begin!</p>
-                 </div>
-            )}
-          </CardContent>
-        </Card>
+              </CardContent>
+            </Card>
+        )}
+        
          {feedback && (
             <Alert variant={feedback.type === 'correct' ? 'default' : 'destructive'} className="shadow-lg animate-in fade-in-50">
                 {feedback.type === 'correct' ? <ThumbsUp className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
               <AlertTitle className="font-headline flex items-center gap-2">
                 <Lightbulb className="h-5 w-5"/>
                 Instant Feedback
-              </AlertTitle>
+              </Aler_tTitle>
               <AlertDescription className="prose prose-sm dark:prose-invert">
-                {feedback.message}
+                <ReactMarkdown>{feedback.message}</ReactMarkdown>
               </AlertDescription>
             </Alert>
           )}
+
+        {!learningContent && !isLoading && (
+            <div className="flex flex-col items-center justify-center h-48 text-center border-2 border-dashed rounded-lg p-4">
+                <p className="text-muted-foreground">Choose a topic to begin your personalized learning session!</p>
+            </div>
+        )}
       </div>
     </div>
   );

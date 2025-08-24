@@ -4,3 +4,4 @@ config();
 import '@/ai/flows/grade-essay.ts';
 import '@/ai/flows/provide-instant-feedback.ts';
 import '@/ai/flows/generate-question.ts';
+import '@/ai/flows/generate-learning-content.ts';
