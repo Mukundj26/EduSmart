@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -32,6 +33,48 @@ const mockQuestions = [
     question: "What is the chemical symbol for Gold?",
     correctAnswer: "Au",
   },
+  {
+    id: 4,
+    subject: 'Geography',
+    question: 'What is the capital of Japan?',
+    correctAnswer: 'Tokyo',
+  },
+  {
+    id: 5,
+    subject: 'Literature',
+    question: 'Who wrote "To Kill a Mockingbird"?',
+    correctAnswer: 'Harper Lee',
+  },
+  {
+    id: 6,
+    subject: 'Art',
+    question: 'Who painted the Mona Lisa?',
+    correctAnswer: 'Leonardo da Vinci',
+  },
+  {
+    id: 7,
+    subject: 'Biology',
+    question: 'What is the powerhouse of the cell?',
+    correctAnswer: 'Mitochondria',
+  },
+  {
+    id: 8,
+    subject: 'Physics',
+    question: 'What is the formula for calculating force?',
+    correctAnswer: 'F=ma',
+  },
+  {
+    id: 9,
+    subject: 'Computer Science',
+    question: 'What does HTML stand for?',
+    correctAnswer: 'HyperText Markup Language',
+  },
+  {
+    id: 10,
+    subject: 'Mythology',
+    question: 'Who is the Greek god of the sea?',
+    correctAnswer: 'Poseidon',
+  },
 ];
 
 const FormSchema = z.object({
@@ -59,6 +102,7 @@ export function QuestionArea() {
       question: currentQuestion.question,
       answer: data.answer,
       isCorrect: isCorrect,
+      language: 'English',
     });
     
     if(result.success) {
