@@ -107,9 +107,11 @@ export function PersonalizedTutor() {
 
     const response = await handleFindYoutubeVideo({ topic: topicData.topic, excludeIds: seenVideoIds });
     if (response.success) {
-      setVideo(response.data);
       if (response.data.videoId) {
+        setVideo(response.data);
         setSeenVideoIds(prev => [...prev, response.data.videoId!]);
+      } else {
+        setVideo({ videoId: '' }); // Explicitly set to empty to show message
       }
     } else {
       toast({
@@ -277,8 +279,8 @@ export function PersonalizedTutor() {
                 </CardContent>
                 <CardFooter className="flex flex-col sm:flex-row gap-2">
                     <Button onClick={() => onFindVideo(false)} className="w-full" disabled={isGeneratingVideo}>
-                         {isGeneratingVideo ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Video className="mr-2 h-4 w-4"/>}
-                         {isGeneratingVideo ? 'Finding Video...' : 'Watch a Video Explanation'}
+                         {isGeneratingVideo && !video ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Video className="mr-2 h-4 w-4"/>}
+                         {isGeneratingVideo && !video ? 'Finding Video...' : 'Watch a Video Explanation'}
                     </Button>
                     {currentStep === 'content' && (
                         <Button onClick={onGenerateQuestion} className="w-full" disabled={isLoading}>
@@ -325,11 +327,15 @@ export function PersonalizedTutor() {
         
         {video && video.videoId === '' && (
              <Card className="shadow-2xl animate-in fade-in-50 duration-500">
-                <CardHeader>
+                <CardHeader  className="flex flex-row items-center justify-between">
                     <CardTitle className="font-headline text-xl flex items-center gap-2"><Video className="text-accent"/>Video Explanation</CardTitle>
+                    <Button variant="outline" size="sm" onClick={() => onFindVideo(true)} disabled={isGeneratingVideo}>
+                        {isGeneratingVideo ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                        Try Again
+                    </Button>
                 </CardHeader>
                 <CardContent>
-                  <p>Sorry, I couldn't find a relevant YouTube video for this topic. Please try another topic.</p>
+                  <p>Sorry, I couldn't find a relevant YouTube video for this topic. Please try another topic or click 'Try Again'.</p>
                 </CardContent>
             </Card>
         )}
