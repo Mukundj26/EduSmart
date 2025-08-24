@@ -13,6 +13,7 @@ import {z} from 'genkit';
 
 const GenerateLearningContentInputSchema = z.object({
   topic: z.string().describe('The topic or subject for the learning content.'),
+  language: z.string().describe('The language for the generated content.'),
 });
 export type GenerateLearningContentInput = z.infer<typeof GenerateLearningContentInputSchema>;
 
@@ -29,10 +30,11 @@ const prompt = ai.definePrompt({
   name: 'generateLearningContentPrompt',
   input: {schema: GenerateLearningContentInputSchema},
   output: {schema: GenerateLearningContentOutputSchema},
-  prompt: `You are an AI tutor. Generate a concise set of study notes for the given topic.
+  prompt: `You are an AI tutor. Generate a concise set of study notes for the given topic in the specified language.
   The notes should be well-structured, easy to understand, and in markdown format.
 
-Topic: {{{topic}}}`,
+Topic: {{{topic}}}
+Language: {{{language}}}`,
 });
 
 const generateLearningContentFlow = ai.defineFlow(

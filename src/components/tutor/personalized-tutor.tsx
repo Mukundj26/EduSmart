@@ -20,13 +20,14 @@ import ReactMarkdown from 'react-markdown';
 const TopicFormSchema = z.object({
   topic: z.string().min(3, 'Topic must be at least 3 characters long.'),
   difficulty: z.enum(['easy', 'medium', 'hard']),
+  language: z.string().min(2, 'Please select a language.'),
 });
 
 const AnswerFormSchema = z.object({
   answer: z.string().min(1, 'Please enter an answer.'),
 });
 
-type QuestionState = GenerateQuestionOutput & { topic: string, difficulty: 'easy' | 'medium' | 'hard' };
+type QuestionState = GenerateQuestionOutput & { topic: string; difficulty: 'easy' | 'medium' | 'hard'; language: string; };
 type LearningContentState = { notes: string };
 
 export function PersonalizedTutor() {
@@ -39,7 +40,7 @@ export function PersonalizedTutor() {
 
   const topicForm = useForm<z.infer<typeof TopicFormSchema>>({
     resolver: zodResolver(TopicFormSchema),
-    defaultValues: { topic: '', difficulty: 'easy' },
+    defaultValues: { topic: '', difficulty: 'easy', language: 'English' },
   });
 
   const answerForm = useForm<z.infer<typeof AnswerFormSchema>>({
@@ -54,7 +55,7 @@ export function PersonalizedTutor() {
     setFeedback(null);
     answerForm.reset();
 
-    const response = await handleGenerateLearningContent({ topic: data.topic });
+    const response = await handleGenerateLearningContent(data);
 
     if (response.success) {
       setLearningContent(response.data);
@@ -102,6 +103,7 @@ export function PersonalizedTutor() {
       question: question.question,
       answer: data.answer,
       isCorrect: isCorrect,
+      language: question.language,
     });
     
     if(result.success) {
@@ -125,7 +127,7 @@ export function PersonalizedTutor() {
     setLearningContent(null);
     setQuestion(null);
     setFeedback(null);
-    topicForm.reset({ topic: '', difficulty: 'easy' });
+    topicForm.reset({ topic: '', difficulty: 'easy', language: 'English' });
     answerForm.reset();
   }
 
@@ -139,12 +141,12 @@ export function PersonalizedTutor() {
       <Card className="shadow-2xl">
         <CardHeader>
           <CardTitle className="font-headline text-2xl flex items-center gap-2"><BrainCircuit className="text-primary"/>Personalized Tutor</CardTitle>
-          <CardDescription>Choose a topic and difficulty to get personalized learning materials from our AI tutor.</CardDescription>
+          <CardDescription>Choose a topic, difficulty, and language to get personalized learning materials from our AI tutor.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...topicForm}>
             <form onSubmit={topicForm.handleSubmit(onTopicSubmit)} className="space-y-6">
-              <fieldset disabled={isLoading || currentStep !== 'topic'}>
+              <fieldset disabled={isLoading || currentStep !== 'topic'} className="space-y-4">
                 <FormField
                   control={topicForm.control}
                   name="topic"
@@ -162,7 +164,7 @@ export function PersonalizedTutor() {
                   control={topicForm.control}
                   name="difficulty"
                   render={({ field }) => (
-                    <FormItem className="mt-4">
+                    <FormItem>
                       <FormLabel>Difficulty</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
@@ -174,6 +176,30 @@ export function PersonalizedTutor() {
                           <SelectItem value="easy">Easy</SelectItem>
                           <SelectItem value="medium">Medium</SelectItem>
                           <SelectItem value="hard">Hard</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={topicForm.control}
+                  name="language"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Language</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a language" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="English">English</SelectItem>
+                          <SelectItem value="Spanish">Spanish</SelectItem>
+                          <SelectItem value="French">French</SelectItem>
+                          <SelectItem value="German">German</SelectItem>
+                          <SelectItem value="Mandarin">Mandarin</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
