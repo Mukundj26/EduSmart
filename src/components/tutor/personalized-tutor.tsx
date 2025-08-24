@@ -29,7 +29,7 @@ const AnswerFormSchema = z.object({
 
 type QuestionState = GenerateQuestionOutput & { topic: string; difficulty: 'easy' | 'medium' | 'hard'; language: string; };
 type LearningContentState = { notes: string };
-type VideoState = { videoId: string };
+type VideoState = { videoId: string | null };
 
 export function PersonalizedTutor() {
   const [learningContent, setLearningContent] = useState<LearningContentState | null>(null);
@@ -311,7 +311,7 @@ export function PersonalizedTutor() {
             </Card>
         )}
         
-        {video && !video.videoId && (
+        {video && video.videoId === '' && (
              <Card className="shadow-2xl animate-in fade-in-50 duration-500">
                 <CardHeader>
                     <CardTitle className="font-headline text-xl flex items-center gap-2"><Video className="text-accent"/>Video Explanation</CardTitle>

@@ -33,7 +33,7 @@ const prompt = ai.definePrompt({
   output: {schema: FindYoutubeVideoOutputSchema},
   prompt: `You are an expert at finding educational content on YouTube.
 Your task is to find the most relevant, high-quality, and concise educational YouTube video for the given topic.
-Return only the 11-character video ID.
+Return only the 11-character video ID. If no relevant video is found, return an empty string.
 
 Topic: {{{topic}}}
 `,
