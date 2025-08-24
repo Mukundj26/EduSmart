@@ -12,6 +12,7 @@ import {
   Camera,
   Award,
   Map,
+  ListTodo,
 } from "lucide-react";
 
 import {
@@ -38,6 +39,7 @@ const navItems = [
   { href: "/image-solver", label: "Image Solver", icon: Camera },
   { href: "/certifications", label: "Certifications", icon: Award },
   { href: "/career-roadmap", label: "Career Roadmap", icon: Map },
+  { href: "/goals", label: "Study Goals", icon: ListTodo },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
