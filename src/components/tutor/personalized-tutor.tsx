@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -285,7 +286,7 @@ export function PersonalizedTutor() {
               <AlertTitle className="font-headline flex items-center gap-2">
                 <Lightbulb className="h-5 w-5"/>
                 Instant Feedback
-              </Aler_tTitle>
+              </AlertTitle>
               <AlertDescription className="prose prose-sm dark:prose-invert">
                 <ReactMarkdown>{feedback.message}</ReactMarkdown>
               </AlertDescription>
