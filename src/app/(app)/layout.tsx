@@ -9,7 +9,8 @@ import {
   LogOut,
   Settings,
   BrainCircuit,
-  Camera
+  Camera,
+  Award
 } from "lucide-react";
 
 import {
@@ -34,6 +35,7 @@ const navItems = [
   { href: "/grade-essay", label: "Essay Grader", icon: FileText },
   { href: "/tutor", label: "Personalized Tutor", icon: BrainCircuit },
   { href: "/image-solver", label: "Image Solver", icon: Camera },
+  { href: "/certifications", label: "Certifications", icon: Award },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
