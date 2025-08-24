@@ -11,8 +11,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Map, Briefcase, Sparkles, Check, School, Info } from 'lucide-react';
+import { Loader2, Map, Briefcase, Sparkles, Check, School, Info, ListPlus } from 'lucide-react';
 import Link from 'next/link';
+
+type Task = {
+  id: number;
+  text: string;
+  completed: boolean;
+};
 
 const FormSchema = z.object({
   jobRole: z.string().min(3, 'Job role must be at least 3 characters long.'),
@@ -61,6 +67,35 @@ export function CareerRoadmap() {
     form.setValue('jobRole', role);
     onSubmit({ jobRole: role });
   }
+  
+  const addSkillsToGoals = () => {
+    if (!roadmap) return;
+
+    try {
+      const existingTasks: Task[] = JSON.parse(localStorage.getItem('tasks') || '[]');
+      const newTasks: Task[] = roadmap.roadmap.map(skill => ({
+        id: Date.now() + Math.random(), // Add randomness to avoid collision
+        text: `Learn: ${skill.name}`,
+        completed: false,
+      }));
+      
+      const allTasks = [...newTasks.reverse(), ...existingTasks];
+      localStorage.setItem('tasks', JSON.stringify(allTasks));
+      
+      toast({
+        title: "Success!",
+        description: `${roadmap.roadmap.length} skills have been added to your Study Goals.`,
+      });
+
+    } catch (error) {
+       toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not save skills to your study goals.",
+      });
+    }
+  }
+
 
   return (
     <div className="space-y-8">
@@ -123,7 +158,13 @@ export function CareerRoadmap() {
 
         {roadmap && (
             <div className="mt-8 animate-in fade-in-50 duration-500">
-                 <h2 className="text-2xl font-bold font-headline text-center mb-6">Your Roadmap to Becoming a {form.getValues('jobRole')}</h2>
+                 <div className="text-center mb-6">
+                    <h2 className="text-2xl font-bold font-headline">Your Roadmap to Becoming a {form.getValues('jobRole')}</h2>
+                    <Button onClick={addSkillsToGoals} className="mt-4">
+                        <ListPlus className="mr-2 h-4 w-4" />
+                        Add All Skills to My Study Goals
+                    </Button>
+                 </div>
                  <div className="relative pl-6 before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-primary/20">
                     {roadmap.roadmap.map((skill, index) => (
                         <div key={index} className="relative mb-8 pl-8">
