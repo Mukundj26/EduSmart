@@ -1,13 +1,14 @@
 
 "use client";
 
-import { useState } from 'react';
-import { Award, Brain, Code, Palette, Rocket, Search, ShieldCheck, Sigma, GanttChart } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Award, Brain, Code, Palette, Rocket, Search, ShieldCheck, Sigma, GanttChart, Mic, MicOff } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
 
 const courses = [
   {
@@ -70,6 +71,58 @@ const courses = [
 
 export function CoursesList() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [isListening, setIsListening] = useState(false);
+  const { toast } = useToast();
+  
+  const recognitionRef = typeof window !== 'undefined' 
+    ? new (window.SpeechRecognition || window.webkitSpeechRecognition)()
+    : null;
+
+  useEffect(() => {
+    const recognition = recognitionRef;
+    if (!recognition) return;
+
+    recognition.onresult = (event: SpeechRecognitionEvent) => {
+      const transcript = event.results[0][0].transcript;
+      setSearchQuery(transcript);
+      setIsListening(false);
+    };
+
+    recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
+      console.error("Speech recognition error", event.error);
+      toast({
+        variant: "destructive",
+        title: "Voice Search Error",
+        description: "Could not recognize speech. Please try again.",
+      });
+      setIsListening(false);
+    };
+    
+    recognition.onend = () => {
+        setIsListening(false);
+    }
+
+  }, [recognitionRef, toast]);
+
+
+  const handleVoiceSearch = () => {
+    if (!recognitionRef) {
+       toast({
+        variant: "destructive",
+        title: "Unsupported Browser",
+        description: "Your browser does not support voice search.",
+      });
+      return;
+    }
+    
+    if (isListening) {
+      recognitionRef.stop();
+      setIsListening(false);
+    } else {
+      recognitionRef.start();
+      setIsListening(true);
+    }
+  }
 
   const filteredCourses = courses.filter(course => {
     const query = searchQuery.toLowerCase();
@@ -93,12 +146,21 @@ export function CoursesList() {
         <div className="relative w-full max-w-lg">
           <Input 
             type="text"
-            placeholder="Search for courses..."
+            placeholder="Search for courses or use the microphone..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10"
+            className="pl-10 pr-12"
           />
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={handleVoiceSearch} 
+            className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8"
+            >
+            {isListening ? <MicOff className="h-5 w-5 text-destructive" /> : <Mic className="h-5 w-5 text-muted-foreground" />}
+            <span className="sr-only">Search by voice</span>
+          </Button>
         </div>
       </div>
 
