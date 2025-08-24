@@ -5,11 +5,14 @@ import { provideInstantFeedback } from '@/ai/flows/provide-instant-feedback';
 import { generateQuestion } from '@/ai/flows/generate-question';
 import { generateLearningContent } from '@/ai/flows/generate-learning-content';
 import { solveImageProblem } from '@/ai/flows/solve-image-problem';
+import { generateVideo } from '@/ai/flows/generate-video';
 import type { GradeEssayInput, GradeEssayOutput } from '@/ai/flows/grade-essay';
 import type { ProvideInstantFeedbackInput, ProvideInstantFeedbackOutput } from '@/ai/flows/provide-instant-feedback';
 import type { GenerateQuestionInput, GenerateQuestionOutput } from '@/ai/flows/generate-question';
 import type { GenerateLearningContentInput, GenerateLearningContentOutput } from '@/ai/flows/generate-learning-content';
 import type { SolveImageProblemInput, SolveImageProblemOutput } from '@/ai/flows/solve-image-problem';
+import type { GenerateVideoInput, GenerateVideoOutput } from '@/ai/flows/generate-video';
+
 
 export async function handleGradeEssay(input: GradeEssayInput): Promise<{ success: true, data: GradeEssayOutput } | { success: false, error: string }> {
   try {
@@ -58,5 +61,16 @@ export async function handleSolveImageProblem(input: SolveImageProblemInput): Pr
   } catch (error) {
     console.error('Error solving image problem:', error);
     return { success: false, error: 'An unexpected error occurred while solving the image problem.' };
+  }
+}
+
+export async function handleGenerateVideo(input: GenerateVideoInput): Promise<{ success: true, data: GenerateVideoOutput } | { success: false, error: string }> {
+  try {
+    const result = await generateVideo(input);
+    return { success: true, data: result };
+  } catch (e: any) {
+    console.error('Error generating video:', e);
+    const error = e as Error;
+    return { success: false, error: error.message || 'An unexpected error occurred while generating the video.' };
   }
 }

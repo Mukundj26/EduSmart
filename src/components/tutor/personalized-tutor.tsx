@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { handleGenerateQuestion, handleProvideFeedback, handleGenerateLearningContent } from '@/app/actions';
+import { handleGenerateQuestion, handleProvideFeedback, handleGenerateLearningContent, handleGenerateVideo } from '@/app/actions';
 import type { GenerateQuestionOutput } from '@/ai/flows/generate-question';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Sparkles, BrainCircuit, Lightbulb, ThumbsUp, XCircle, BookOpen } from 'lucide-react';
+import { Loader2, Sparkles, BrainCircuit, Lightbulb, ThumbsUp, XCircle, BookOpen, Video } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 
 const TopicFormSchema = z.object({
@@ -29,11 +29,14 @@ const AnswerFormSchema = z.object({
 
 type QuestionState = GenerateQuestionOutput & { topic: string; difficulty: 'easy' | 'medium' | 'hard'; language: string; };
 type LearningContentState = { notes: string };
+type VideoState = { videoUrl: string };
 
 export function PersonalizedTutor() {
   const [learningContent, setLearningContent] = useState<LearningContentState | null>(null);
+  const [video, setVideo] = useState<VideoState | null>(null);
   const [question, setQuestion] = useState<QuestionState | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isGeneratingVideo, setIsGeneratingVideo] = useState(false);
   const [currentStep, setCurrentStep] = useState<'topic' | 'content' | 'question'>('topic');
   const [feedback, setFeedback] = useState<{ type: 'correct' | 'incorrect'; message: string } | null>(null);
   const { toast } = useToast();
@@ -53,6 +56,7 @@ export function PersonalizedTutor() {
     setLearningContent(null);
     setQuestion(null);
     setFeedback(null);
+    setVideo(null);
     answerForm.reset();
 
     const response = await handleGenerateLearningContent(data);
@@ -92,6 +96,24 @@ export function PersonalizedTutor() {
     setIsLoading(false);
   }
 
+  async function onGenerateVideo() {
+    const topicData = topicForm.getValues();
+    setIsGeneratingVideo(true);
+    setVideo(null);
+
+    const response = await handleGenerateVideo({ topic: topicData.topic });
+    if (response.success) {
+      setVideo(response.data);
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Error Generating Video",
+        description: response.error,
+      });
+    }
+    setIsGeneratingVideo(false);
+  }
+
   async function onAnswerSubmit(data: z.infer<typeof AnswerFormSchema>) {
     if (!question) return;
     setIsLoading(true);
@@ -127,6 +149,7 @@ export function PersonalizedTutor() {
     setLearningContent(null);
     setQuestion(null);
     setFeedback(null);
+    setVideo(null);
     topicForm.reset({ topic: '', difficulty: 'easy', language: 'English' });
     answerForm.reset();
   }
@@ -239,12 +262,16 @@ export function PersonalizedTutor() {
             <Card className="shadow-2xl animate-in fade-in-50 duration-500">
                 <CardHeader>
                     <CardTitle className="font-headline text-2xl flex items-center gap-2"><BookOpen className="text-accent"/>Study Notes: {topicForm.getValues('topic')}</CardTitle>
-                    <CardDescription>Read through these notes, then test your knowledge.</CardDescription>
+                    <CardDescription>Read through these notes, then test your knowledge or watch a video.</CardDescription>
                 </CardHeader>
                 <CardContent className="prose prose-sm dark:prose-invert max-w-none">
                    <ReactMarkdown>{learningContent.notes}</ReactMarkdown>
                 </CardContent>
-                <CardFooter>
+                <CardFooter className="flex flex-col sm:flex-row gap-2">
+                    <Button onClick={onGenerateVideo} className="w-full" disabled={isGeneratingVideo}>
+                         {isGeneratingVideo ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Video className="mr-2 h-4 w-4"/>}
+                         {isGeneratingVideo ? 'Generating Video...' : 'Watch a Video Explanation'}
+                    </Button>
                     {currentStep === 'content' && (
                         <Button onClick={onGenerateQuestion} className="w-full" disabled={isLoading}>
                              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -252,6 +279,28 @@ export function PersonalizedTutor() {
                         </Button>
                     )}
                 </CardFooter>
+            </Card>
+        )}
+        
+        {isGeneratingVideo && !video && (
+          <Card className="shadow-2xl animate-in fade-in-50 duration-500">
+            <CardContent className="pt-6">
+              <div className="flex flex-col items-center justify-center h-48 space-y-4">
+                <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                <p className="text-muted-foreground">Generating your video... This may take a moment.</p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {video && (
+            <Card className="shadow-2xl animate-in fade-in-50 duration-500">
+                <CardHeader>
+                    <CardTitle className="font-headline text-xl flex items-center gap-2"><Video className="text-accent"/>Video Explanation</CardTitle>
+                </CardHeader>
+                <CardContent>
+                   <video controls src={video.videoUrl} className="w-full rounded-lg" />
+                </CardContent>
             </Card>
         )}
 

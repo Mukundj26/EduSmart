@@ -18,6 +18,16 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+   experimental: {
+    serverActions: {
+      bodySizeLimit: '20mb', // Increase size limit for video uploads
+      serverActionsTimeout: 120000,
+    },
+  },
+  httpAgentOptions: {
+    keepAlive: true,
+  },
+  staticPageGenerationTimeout: 120, // Increase timeout for video generation
 };
 
 export default nextConfig;
