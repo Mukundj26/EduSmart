@@ -1,3 +1,4 @@
+
 import { Award, Book, Lightbulb, Target, Camera, Map, ListTodo, BookOpen } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -40,11 +41,11 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {quickActions.map((action) => (
-          <Link key={action.href} href={action.href}>
-            <Card className="shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all h-full">
+          <Link key={action.href} href={action.href} passHref>
+            <Card className="shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all h-full group">
               <CardHeader className="items-center text-center">
-                 <div className="p-3 bg-primary/10 rounded-full mb-2">
-                  <action.icon className="w-8 h-8 text-primary" />
+                 <div className="p-3 bg-primary/10 rounded-full mb-2 transition-colors group-hover:bg-primary/20">
+                  <action.icon className="w-8 h-8 text-primary transition-transform group-hover:scale-110" />
                 </div>
                 <CardTitle className="font-headline text-lg">{action.label}</CardTitle>
               </CardHeader>
@@ -72,13 +73,16 @@ export default function DashboardPage() {
             <CardTitle className="font-headline">Your Badges</CardTitle>
             <CardDescription>Celebrating your learning milestones.</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-wrap gap-4 items-center justify-center">
+          <CardContent className="grid grid-cols-2 gap-4">
             {badges.map((badge, index) => (
-              <div key={index} className="flex flex-col items-center gap-2 text-center" title={badge.name}>
-                <div className="p-4 bg-accent/20 rounded-full border-2 border-accent">
-                   <badge.icon className="w-8 h-8 text-accent" />
+              <div key={index} className="flex flex-col items-center gap-2 text-center p-4 rounded-lg bg-accent/10 border border-accent/20 hover:bg-accent/20 hover:shadow-md transition-all" title={badge.name}>
+                <div className="relative">
+                  <div className="absolute -inset-1 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full opacity-50 blur"></div>
+                  <div className="relative p-3 bg-gradient-to-br from-accent/80 to-yellow-400/80 rounded-full border-2 border-white/50">
+                    <badge.icon className="w-8 h-8 text-white" />
+                  </div>
                 </div>
-                 <p className="text-xs font-semibold text-muted-foreground">{badge.name}</p>
+                 <p className="text-sm font-semibold text-muted-foreground mt-2">{badge.name}</p>
               </div>
             ))}
           </CardContent>
