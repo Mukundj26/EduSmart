@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -12,6 +13,7 @@ import {
   Award,
   Map,
   ListTodo,
+  Video,
 } from "lucide-react";
 
 import {
@@ -38,6 +40,7 @@ const navItems = [
   { href: "/certifications", label: "Certifications", icon: Award },
   { href: "/career-roadmap", label: "Career Roadmap", icon: Map },
   { href: "/goals", label: "Study Goals", icon: ListTodo },
+  { href: "/classroom", label: "Classroom", icon: Video },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
