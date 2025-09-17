@@ -12,7 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Map, Briefcase, Sparkles, Check, School, Info, ListPlus, Mic, MicOff } from 'lucide-react';
+import { Loader2, Map, Briefcase, Sparkles, School, Info, ListPlus, Mic, MicOff, BookCopy, Code, Brain } from 'lucide-react';
 import Link from 'next/link';
 import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
 import { useEffect } from 'react';
@@ -37,6 +37,7 @@ const popularRoles = [
     "Cybersecurity Analyst",
 ];
 
+const skillIcons = [BookCopy, Code, Brain];
 
 export function CareerRoadmap() {
   const [roadmap, setRoadmap] = useState<GenerateCareerRoadmapOutput | null>(null);
@@ -111,12 +112,12 @@ export function CareerRoadmap() {
 
   return (
     <div className="space-y-8">
-        <div className="text-center">
-            <h1 className="text-3xl font-bold font-headline tracking-tight flex items-center justify-center gap-2">
-                <Map className="w-8 h-8 text-primary"/>
+        <div className="text-center p-8 rounded-lg bg-gradient-to-br from-primary/10 to-accent/10">
+            <Map className="w-12 h-12 text-primary mx-auto mb-4"/>
+            <h1 className="text-4xl font-bold font-headline tracking-tight text-primary">
                 AI-Powered Career Roadmap
             </h1>
-            <p className="text-muted-foreground mt-2 max-w-2xl mx-auto">
+            <p className="text-muted-foreground mt-4 max-w-2xl mx-auto text-lg">
                 Enter your desired job role, and our AI will generate a personalized step-by-step guide to help you achieve your career goals.
             </p>
         </div>
@@ -136,7 +137,7 @@ export function CareerRoadmap() {
                                 <FormLabel className="sr-only">Job Role</FormLabel>
                                 <FormControl>
                                   <div className="relative">
-                                    <Input placeholder="e.g., Software Engineer, Graphic Designer..." {...field} className="pr-12"/>
+                                    <Input placeholder="e.g., Software Engineer, Graphic Designer..." {...field} className="pr-12 h-12 text-lg"/>
                                      <Button 
                                       type="button"
                                       variant="ghost" 
@@ -153,14 +154,14 @@ export function CareerRoadmap() {
                             </FormItem>
                             )}
                         />
-                        <Button type="submit" className="w-full" disabled={isLoading}>
+                        <Button type="submit" size="lg" className="w-full text-lg" disabled={isLoading}>
                             {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
                             Generate My Roadmap
                         </Button>
                     </form>
                 </Form>
-                 <div className="mt-4 text-center">
-                    <p className="text-sm text-muted-foreground mb-2">Or, select a popular role:</p>
+                 <div className="mt-6 text-center">
+                    <p className="text-sm text-muted-foreground mb-3">Or, select a popular role:</p>
                     <div className="flex flex-wrap gap-2 justify-center">
                         {popularRoles.map(role => (
                             <Button key={role} variant="outline" size="sm" onClick={() => handlePopularRoleClick(role)} disabled={isLoading}>
@@ -182,45 +183,52 @@ export function CareerRoadmap() {
 
         {roadmap && (
             <div className="mt-8 animate-in fade-in-50 duration-500">
-                 <div className="text-center mb-6">
-                    <h2 className="text-2xl font-bold font-headline">Your Roadmap to Becoming a {form.getValues('jobRole')}</h2>
-                    <Button onClick={addSkillsToGoals} className="mt-4">
-                        <ListPlus className="mr-2 h-4 w-4" />
+                 <div className="text-center mb-8">
+                    <h2 className="text-3xl font-bold font-headline">Your Roadmap to Becoming a <span className="text-primary">{form.getValues('jobRole')}</span></h2>
+                    <Button onClick={addSkillsToGoals} className="mt-4" size="lg">
+                        <ListPlus className="mr-2 h-5 w-5" />
                         Add All Skills to My Study Goals
                     </Button>
                  </div>
-                 <div className="relative pl-6 before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-primary/20">
-                    {roadmap.roadmap.map((skill, index) => (
-                        <div key={index} className="relative mb-8 pl-8">
-                            <div className="absolute -left-[3px] top-1 h-4 w-4 rounded-full bg-primary ring-4 ring-background" />
-                             <Card className="shadow-lg">
-                                <CardHeader>
-                                    <CardTitle className="font-headline flex items-center gap-2">
-                                        <Check className="text-green-500" />
-                                        Step {index + 1}: {skill.name}
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-4">
-                                    <p className="text-muted-foreground">{skill.description}</p>
-                                    <Link href={`/certifications?q=${encodeURIComponent(skill.suggestedCourseTopic)}`}>
-                                        <Button variant="secondary">
-                                            <School className="mr-2 h-4 w-4" />
-                                            Find a course on: {skill.suggestedCourseTopic}
-                                        </Button>
-                                     </Link>
-                                </CardContent>
-                            </Card>
-                        </div>
-                    ))}
+                 <div className="relative pl-8 before:absolute before:inset-y-0 before:left-3 before:w-1 before:bg-primary/20">
+                    {roadmap.roadmap.map((skill, index) => {
+                        const Icon = skillIcons[index % skillIcons.length];
+                        return (
+                          <div key={index} className="relative mb-10 pl-8">
+                              <div className="absolute -left-1 top-2 h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center ring-8 ring-background">
+                                  <span className="font-bold">{index + 1}</span>
+                              </div>
+                              <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300">
+                                  <CardHeader>
+                                      <CardTitle className="font-headline text-2xl flex items-center gap-3">
+                                          <div className="p-2 bg-accent/20 rounded-lg">
+                                            <Icon className="w-6 h-6 text-accent" />
+                                          </div>
+                                          {skill.name}
+                                      </CardTitle>
+                                  </CardHeader>
+                                  <CardContent className="space-y-4">
+                                      <p className="text-muted-foreground leading-relaxed">{skill.description}</p>
+                                      <Link href={`/certifications?q=${encodeURIComponent(skill.suggestedCourseTopic)}`}>
+                                          <Button variant="secondary">
+                                              <School className="mr-2 h-4 w-4" />
+                                              Find courses on: {skill.suggestedCourseTopic}
+                                          </Button>
+                                       </Link>
+                                  </CardContent>
+                              </Card>
+                          </div>
+                        )
+                    })}
                  </div>
             </div>
         )}
         
         {!isLoading && !roadmap && (
-            <div className="text-center text-muted-foreground py-10">
-                <Info className="mx-auto h-12 w-12 text-muted-foreground/50 mb-4" />
-                <p className="text-lg font-semibold">Your roadmap awaits!</p>
-                <p>Enter a job role above to get started.</p>
+            <div className="text-center text-muted-foreground py-16">
+                <Info className="mx-auto h-16 w-16 text-muted-foreground/30 mb-6" />
+                <p className="text-xl font-semibold">Your roadmap awaits!</p>
+                <p className="mt-1">Enter a job role above to get started on your professional journey.</p>
             </div>
         )}
     </div>
