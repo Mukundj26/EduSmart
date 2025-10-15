@@ -81,14 +81,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <AvatarFallback>M</AvatarFallback>
               </Avatar>
               <div className="flex flex-col overflow-hidden group-data-[collapsible=icon]:hidden">
-                <p className="font-semibold truncate">Mukund</p>
-                <p className="text-xs text-muted-foreground truncate">
-                  mukund@example.com
-                </p>
+                <div>
+                  <p className="font-semibold truncate">Mukund</p>
+                  <p className="text-xs text-muted-foreground truncate">
+                    mukund@example.com
+                  </p>
+                </div>
                  <SidebarMenuButton
                     asChild
                     variant="ghost"
-                    className="h-auto p-0 justify-start text-muted-foreground hover:text-foreground"
+                    className="h-auto p-0 justify-start text-muted-foreground hover:text-foreground mt-2"
                     tooltip="Log Out"
                   >
                     <Link href="/login">
