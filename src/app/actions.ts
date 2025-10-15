@@ -25,23 +25,39 @@ async function handleAIAction<I, O>(action: (input: I) => Promise<O>, input: I, 
 }
 
 // AI Tutor
-export const handleGenerateLessonPlan = (input: GenerateLessonPlanInput) => handleAIAction(generateLessonPlan, input, 'generateLessonPlan');
+export async function handleGenerateLessonPlan(input: GenerateLessonPlanInput) {
+  return handleAIAction(generateLessonPlan, input, 'generateLessonPlan');
+}
 
 // Solver
-export const handleSolveProblem = (input: SolveProblemInput) => handleAIAction(solveProblem, input, 'solveProblem');
+export async function handleSolveProblem(input: SolveProblemInput) {
+  return handleAIAction(solveProblem, input, 'solveProblem');
+}
 
 // Practice
-export const handleGeneratePracticeQuestion = (input: GeneratePracticeQuestionInput) => handleAIAction(generatePracticeQuestion, input, 'generatePracticeQuestion');
-export const handleDynamicallyAdjustDifficulty = (input: DynamicallyAdjustDifficultyInput) => handleAIAction(dynamicallyAdjustDifficulty, input, 'dynamicallyAdjustDifficulty');
+export async function handleGeneratePracticeQuestion(input: GeneratePracticeQuestionInput) {
+  return handleAIAction(generatePracticeQuestion, input, 'generatePracticeQuestion');
+}
+export async function handleDynamicallyAdjustDifficulty(input: DynamicallyAdjustDifficultyInput) {
+  return handleAIAction(dynamicallyAdjustDifficulty, input, 'dynamicallyAdjustDifficulty');
+}
 
 // Career
-export const handleGenerateCareerRoadmap = (input: GenerateCareerRoadmapInput) => handleAIAction(generateCareerRoadmap, input, 'generateCareerRoadmap');
+export async function handleGenerateCareerRoadmap(input: GenerateCareerRoadmapInput) {
+  return handleAIAction(generateCareerRoadmap, input, 'generateCareerRoadmap');
+}
 
 // Essay
-export const handleGradeEssay = (input: GradeEssayInput) => handleAIAction(gradeEssay, input, 'gradeEssay');
+export async function handleGradeEssay(input: GradeEssayInput) {
+  return handleAIAction(gradeEssay, input, 'gradeEssay');
+}
 
 // Language
-export const handleLanguageTutor = (input: LanguageTutorInput) => handleAIAction(languageTutor, input, 'languageTutor');
+export async function handleLanguageTutor(input: LanguageTutorInput) {
+  return handleAIAction(languageTutor, input, 'languageTutor');
+}
 
 // Classroom
-export const handleGenerateLectureAudio = (input: GenerateLectureAudioInput) => handleAIAction(generateLectureAudio, input, 'generateLectureAudio');
+export async function handleGenerateLectureAudio(input: GenerateLectureAudioInput) {
+  return handleAIAction(generateLectureAudio, input, 'generateLectureAudio');
+}
