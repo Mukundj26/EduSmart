@@ -76,17 +76,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </SidebarMenu>
           <SidebarFooter className="p-4">
             <div className="flex items-center gap-3">
-              <Avatar className="h-10 w-10">
-                <AvatarImage src="https://picsum.photos/seed/1/100/100" alt="@student" data-ai-hint="student avatar" />
-                <AvatarFallback>M</AvatarFallback>
-              </Avatar>
+              <Link href="/settings">
+                <Avatar className="h-10 w-10">
+                  <AvatarImage src="https://picsum.photos/seed/1/100/100" alt="@student" data-ai-hint="student avatar" />
+                  <AvatarFallback>M</AvatarFallback>
+                </Avatar>
+              </Link>
               <div className="flex flex-col overflow-hidden group-data-[collapsible=icon]:hidden">
-                <div>
+                <Link href="/settings">
                   <p className="font-semibold truncate">Mukund</p>
                   <p className="text-xs text-muted-foreground truncate">
                     mukund@example.com
                   </p>
-                </div>
+                </Link>
                  <SidebarMenuButton
                     asChild
                     variant="ghost"
@@ -109,9 +111,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <h1 className="text-xl font-semibold font-headline">
             {navItems.find(item => pathname.startsWith(item.href))?.label || "LearnSmart"}
           </h1>
-          <Button variant="ghost" size="icon">
-            <Settings className="h-5 w-5" />
-            <span className="sr-only">Settings</span>
+          <Button asChild variant="ghost" size="icon">
+            <Link href="/settings">
+              <Settings className="h-5 w-5" />
+              <span className="sr-only">Settings</span>
+            </Link>
           </Button>
         </header>
         <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-background/80">
