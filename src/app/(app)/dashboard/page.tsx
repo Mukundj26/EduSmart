@@ -1,9 +1,13 @@
 
-import { BrainCircuit, Camera, GraduationCap, Map, ClipboardCheck, FileText, Languages, Users, Award, MoveRight } from 'lucide-react';
+"use client";
+
+import { BrainCircuit, Camera, GraduationCap, Map, ClipboardCheck, FileText, Languages, Users, Award, MoveRight, Quote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import ProgressChart from '@/components/dashboard/progress-chart';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import quotes from '@/lib/motivational-quotes.json';
 
 const quickActions = [
   { href: "/tutor", label: "AI Tutor", icon: BrainCircuit, description: "Get a personalized lesson plan" },
@@ -23,9 +27,32 @@ const badges = [
   { name: "Trailblazer", icon: "🗺️", description: "Generated your first career roadmap." },
 ];
 
+type Quote = {
+  quote: string;
+  author: string;
+};
+
 export default function DashboardPage() {
+  const [quote, setQuote] = useState<Quote | null>(null);
+
+  useEffect(() => {
+    // Select a random quote when the component mounts
+    const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+    setQuote(randomQuote);
+  }, []);
+
   return (
     <div className="space-y-8">
+      {quote && (
+        <Card className="bg-accent/50 border-accent/30 text-center">
+            <CardContent className="p-6">
+                <Quote className="mx-auto h-8 w-8 text-accent mb-4" />
+                <p className="text-xl font-medium text-foreground/90">"{quote.quote}"</p>
+                <p className="text-muted-foreground mt-2">- {quote.author}</p>
+            </CardContent>
+        </Card>
+      )}
+
       <Card className="shadow-lg bg-gradient-to-r from-primary to-blue-400 text-primary-foreground p-6 md:p-8">
         <div className="flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex-1">
