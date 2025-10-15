@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import Link from "next/link";
@@ -79,22 +80,23 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <AvatarImage src="https://picsum.photos/seed/1/100/100" alt="@student" data-ai-hint="student avatar" />
                 <AvatarFallback>M</AvatarFallback>
               </Avatar>
-              <div className="flex-1 overflow-hidden group-data-[collapsible=icon]:hidden">
+              <div className="flex flex-col overflow-hidden group-data-[collapsible=icon]:hidden">
                 <p className="font-semibold truncate">Mukund</p>
                 <p className="text-xs text-muted-foreground truncate">
                   mukund@example.com
                 </p>
+                 <SidebarMenuButton
+                    asChild
+                    variant="ghost"
+                    className="h-auto p-0 justify-start text-muted-foreground hover:text-foreground"
+                    tooltip="Log Out"
+                  >
+                    <Link href="/login">
+                      <LogOut className="w-4 h-4 mr-2"/>
+                      <span>Log Out</span>
+                    </Link>
+                  </SidebarMenuButton>
               </div>
-              <SidebarMenuButton
-                asChild
-                variant="ghost"
-                className="group-data-[collapsible=icon]:!w-10 group-data-[collapsible=icon]:!h-10 shrink-0"
-                tooltip="Log Out"
-              >
-                <Link href="/login">
-                  <LogOut />
-                </Link>
-              </SidebarMenuButton>
             </div>
           </SidebarFooter>
         </SidebarContent>
