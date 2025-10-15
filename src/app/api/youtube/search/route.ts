@@ -6,7 +6,7 @@ const YOUTUBE_API_URL = 'https://www.googleapis.com/youtube/v3/search';
 
 export async function GET(req: NextRequest) {
   if (!YOUTUBE_API_KEY) {
-    return NextResponse.json({ error: 'YouTube API key is not configured.' }, { status: 500 });
+    return NextResponse.json({ error: 'YOUTUBE_API_KEY_MISSING' }, { status: 500 });
   }
 
   const { searchParams } = new URL(req.url);

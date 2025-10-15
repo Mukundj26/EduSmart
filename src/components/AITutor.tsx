@@ -12,10 +12,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Sparkles, BookOpen, Brain, Bot, FileText, CheckCircle, Youtube, Mic, MicOff } from 'lucide-react';
+import { Loader2, Sparkles, BookOpen, Brain, Bot, FileText, CheckCircle, Youtube, Mic, MicOff, AlertTriangle } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 const FormSchema = z.object({
   topic: z.string().min(3, 'Topic must be at least 3 characters long.'),
@@ -32,6 +33,7 @@ export function AITutor() {
   const [videos, setVideos] = useState<Video[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+  const [videoError, setVideoError] = useState<string | null>(null);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof FormSchema>>({
@@ -48,22 +50,32 @@ export function AITutor() {
   }, [transcript, form]);
 
   async function fetchVideos(topic: string) {
+    setVideoError(null);
     try {
       const response = await fetch(`/api/youtube/search?q=${encodeURIComponent(topic)}`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch videos');
-      }
       const data = await response.json();
+
+      if (!response.ok) {
+        if (data.error === 'YOUTUBE_API_KEY_MISSING') {
+          setVideoError('A YouTube API key is required to search for videos. Please add it to your .env file.');
+        } else {
+          throw new Error(data.error || 'Failed to fetch videos');
+        }
+        return;
+      }
+      
       setVideos(data.videos || []);
       if (data.videos && data.videos.length > 0) {
         setActiveVideoId(data.videos[0].id);
       }
     } catch (error) {
       console.error("Video fetch error:", error);
+      const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
+      setVideoError(errorMessage);
       toast({
         variant: "destructive",
         title: "Video Search Failed",
-        description: "Could not fetch relevant YouTube videos. Please check your API key.",
+        description: "Could not fetch relevant YouTube videos.",
       });
     }
   }
@@ -192,7 +204,13 @@ export function AITutor() {
              <Card>
                 <CardHeader><CardTitle className="flex items-center gap-2"><Youtube/> Video Tutorials</CardTitle></CardHeader>
                 <CardContent>
-                    {activeVideoId && (
+                    {videoError ? (
+                      <Alert variant="destructive">
+                        <AlertTriangle className="h-4 w-4" />
+                        <AlertTitle>Video Search Unavailable</AlertTitle>
+                        <AlertDescription>{videoError}</AlertDescription>
+                      </Alert>
+                    ) : activeVideoId ? (
                         <div className="aspect-video rounded-lg overflow-hidden mb-4">
                             <iframe
                                 width="100%"
@@ -204,7 +222,7 @@ export function AITutor() {
                                 allowFullScreen
                             ></iframe>
                         </div>
-                    )}
+                    ) : null}
                     <div className="space-y-2 max-h-96 overflow-y-auto">
                         {videos.map(video => (
                             <button key={video.id} onClick={() => setActiveVideoId(video.id)} className={`w-full text-left p-2 rounded-md flex items-center gap-3 ${activeVideoId === video.id ? 'bg-primary/10' : 'hover:bg-secondary/50'}`}>
