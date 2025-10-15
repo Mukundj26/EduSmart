@@ -1,4 +1,4 @@
-import { EssayGrader } from "@/components/grade-essay/essay-grader";
+import { EssayGrader } from "@/components/EssayGrader";
 
 export default function GradeEssayPage() {
   return (
