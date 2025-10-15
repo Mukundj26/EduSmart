@@ -81,16 +81,20 @@ export function AITutor() {
     setVideos([]);
     setActiveVideoId(null);
 
-    const response = await handleGenerateLessonPlan({ topic: data.topic });
+    // Run both tasks in parallel
+    const [lessonResponse] = await Promise.all([
+      handleGenerateLessonPlan({ topic: data.topic }),
+      fetchVideos(data.topic)
+    ]);
 
-    if (response.success) {
-      setLesson(response.data);
-      await fetchVideos(data.topic);
+
+    if (lessonResponse.success) {
+      setLesson(lessonResponse.data);
     } else {
       toast({
         variant: "destructive",
         title: "Error",
-        description: response.error,
+        description: lessonResponse.error,
       });
     }
 
