@@ -72,11 +72,6 @@ export function AITutor() {
       console.error("Video fetch error:", error);
       const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
       setVideoError(errorMessage);
-      toast({
-        variant: "destructive",
-        title: "Video Search Failed",
-        description: "Could not fetch relevant YouTube videos.",
-      });
     }
   }
 

@@ -7,9 +7,9 @@ import { Logo } from '@/components/logo';
 
 export default function SignupPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-4 bg-background">
+    <main className="flex min-h-screen flex-col items-center justify-center p-4 bg-gradient-to-br from-background via-blue-50 to-orange-50 dark:from-background dark:via-blue-950/20 dark:to-orange-950/20">
       <div className="w-full max-w-md">
-        <Card className="shadow-2xl">
+        <Card className="shadow-2xl border-0">
           <CardHeader className="space-y-1 text-center">
             <div className="flex justify-center mb-4">
                <Logo />

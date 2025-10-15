@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -23,7 +23,7 @@ const FormSchema = z.object({
   subject: z.string().min(2, 'Subject must be at least 2 characters long.'),
 });
 
-type QuestionState = GeneratePracticeQuestionOutput & { userAnswer?: string; isCorrect?: boolean; startTime: number; };
+type QuestionState = GeneratePracticeQuestionOutput & { userAnswer?: string; isCorrect?: boolean; startTime: number; timeTaken?: number; };
 
 const SESSION_LENGTH = 10;
 
