@@ -47,7 +47,7 @@ export default function DashboardPage() {
         <Card className="bg-accent/50 border-accent/30 text-center">
             <CardContent className="p-6">
                 <Quote className="mx-auto h-8 w-8 text-accent mb-4" />
-                <p className="text-xl font-medium text-foreground/90">"{quote.quote}"</p>
+                <p className="text-base font-medium text-foreground/90">"{quote.quote}"</p>
                 <p className="text-muted-foreground mt-2">- {quote.author}</p>
             </CardContent>
         </Card>
