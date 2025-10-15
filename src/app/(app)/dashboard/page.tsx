@@ -1,23 +1,26 @@
 
-import { Award, Book, Lightbulb, Target, Camera, Map, ListTodo, BookOpen } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { BrainCircuit, Camera, GraduationCap, Map, ClipboardCheck, FileText, Languages, Users, Award } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import ProgressChart from '@/components/dashboard/progress-chart';
 import Link from 'next/link';
 
 const quickActions = [
-  { href: "/learn", label: "Learning Session", icon: BookOpen, description: "Get AI-powered notes & quizzes" },
-  { href: "/image-solver", label: "Image Solver", icon: Camera, description: "Solve problems from photos" },
+  { href: "/tutor", label: "AI Tutor", icon: BrainCircuit, description: "Get a personalized lesson plan" },
+  { href: "/solver", label: "Problem Solver", icon: Camera, description: "Solve problems from text or photos" },
+  { href: "/practice", label: "Practice", icon: GraduationCap, description: "Take an adaptive quiz" },
   { href: "/career-roadmap", label: "Career Roadmap", icon: Map, description: "Plan your future career path" },
-  { href: "/goals", label: "Study Goals", icon: ListTodo, description: "Track your learning tasks" },
+  { href: "/goals", label: "Study Goals", icon: ClipboardCheck, description: "Track your learning tasks" },
+  { href: "/grade-essay", label: "Essay Grader", icon: FileText, description: "Get instant writing feedback" },
+  { href: "/language", label: "Language Tutor", icon: Languages, description: "Translate or correct grammar" },
+  { href: "/virtual-classroom", label: "Classroom", icon: Users, description: "Join a live virtual session" },
 ];
 
 const badges = [
-  { name: "Algebra Adept", icon: Award },
-  { name: "Perfect Week", icon: Target },
-  { name: "Quick Learner", icon: Lightbulb },
-  { name: "5-Day Streak", icon: Book },
+  { name: "Quick Learner", icon: "🚀", description: "Completed a practice session in under 5 minutes." },
+  { name: "Perfect Score", icon: "🎯", description: "Achieved 100% on a practice quiz." },
+  { name: "Scribe", icon: "✍️", description: "Had 5 essays graded." },
+  { name: "Trailblazer", icon: "🗺️", description: "Generated your first career roadmap." },
 ];
 
 export default function DashboardPage() {
@@ -28,12 +31,12 @@ export default function DashboardPage() {
           <div className="flex-1">
             <h1 className="text-3xl md:text-4xl font-bold font-headline tracking-tight text-primary-foreground">Welcome back, Mukund!</h1>
             <p className="text-primary-foreground/80 mt-2 max-w-xl">
-              You've improved 15% this week – let's keep the momentum going. What will you learn today?
+              Your personalized learning journey continues here. What will you master today?
             </p>
           </div>
-          <Link href="/learn">
+          <Link href="/tutor">
             <Button size="lg" variant="secondary" className="shadow-lg text-lg py-6 px-8">
-              Start Learning Session
+              Start with AI Tutor
             </Button>
           </Link>
         </div>
@@ -61,29 +64,29 @@ export default function DashboardPage() {
         <Card className="lg:col-span-2 shadow-lg">
           <CardHeader>
             <CardTitle className="font-headline">Your Progress</CardTitle>
-            <CardDescription>Performance in different subjects this month.</CardDescription>
+            <CardDescription>Performance across different subjects from your practice sessions.</CardDescription>
           </CardHeader>
           <CardContent>
             <ProgressChart />
           </CardContent>
         </Card>
-
-         <Card className="shadow-lg">
+        <Card className="shadow-lg">
           <CardHeader>
-            <CardTitle className="font-headline">Your Badges</CardTitle>
-            <CardDescription>Celebrating your learning milestones.</CardDescription>
+             <CardTitle className="font-headline flex items-center gap-2">
+                <Award />
+                Recent Badges
+             </CardTitle>
+             <CardDescription>Achievements from your learning activities.</CardDescription>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4">
-            {badges.map((badge, index) => (
-              <div key={index} className="flex flex-col items-center gap-2 text-center p-4 rounded-lg bg-accent/10 border border-accent/20 hover:bg-accent/20 hover:shadow-md transition-all" title={badge.name}>
-                <div className="relative">
-                  <div className="absolute -inset-1 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full opacity-50 blur"></div>
-                  <div className="relative p-3 bg-gradient-to-br from-accent/80 to-yellow-400/80 rounded-full border-2 border-white/50">
-                    <badge.icon className="w-8 h-8 text-white" />
-                  </div>
+          <CardContent className="space-y-4">
+            {badges.map(badge => (
+                <div key={badge.name} className="flex items-start gap-4 p-3 rounded-lg bg-secondary/30">
+                    <div className="text-3xl">{badge.icon}</div>
+                    <div>
+                        <p className="font-semibold">{badge.name}</p>
+                        <p className="text-sm text-muted-foreground">{badge.description}</p>
+                    </div>
                 </div>
-                 <p className="text-sm font-semibold text-muted-foreground mt-2">{badge.name}</p>
-              </div>
             ))}
           </CardContent>
         </Card>

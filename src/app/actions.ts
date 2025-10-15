@@ -1,88 +1,47 @@
+
 'use server';
 
-import { gradeEssay } from '@/ai/flows/grade-essay';
-import { provideInstantFeedback } from '@/ai/flows/provide-instant-feedback';
-import { generateQuestion } from '@/ai/flows/generate-question';
-import { generateLearningContent } from '@/ai/flows/generate-learning-content';
-import { solveImageProblem } from '@/ai/flows/solve-image-problem';
-import { findYoutubeVideo } from '@/ai/flows/find-youtube-video';
-import { generateCareerRoadmap } from '@/ai/flows/generate-career-roadmap';
-import type { GradeEssayInput, GradeEssayOutput } from '@/ai/flows/grade-essay';
-import type { ProvideInstantFeedbackInput, ProvideInstantFeedbackOutput } from '@/ai/flows/provide-instant-feedback';
-import type { GenerateQuestionInput, GenerateQuestionOutput } from '@/ai/flows/generate-question';
-import type { GenerateLearningContentInput, GenerateLearningContentOutput } from '@/ai/flows/generate-learning-content';
-import type { SolveImageProblemInput, SolveImageProblemOutput } from '@/ai/flows/solve-image-problem';
-import type { FindYoutubeVideoInput, FindYoutubeVideoOutput } from '@/ai/flows/find-youtube-video';
-import type { GenerateCareerRoadmapInput, GenerateCareerRoadmapOutput } from '@/ai/flows/generate-career-roadmap';
+// AI FLOWS
+import { generateLessonPlan, type GenerateLessonPlanInput, type GenerateLessonPlanOutput } from '@/ai/flows/generate-lesson-plan';
+import { solveProblem, type SolveProblemInput, type SolveProblemOutput } from '@/ai/flows/solve-problem';
+import { generatePracticeQuestion, type GeneratePracticeQuestionInput, type GeneratePracticeQuestionOutput } from '@/ai/flows/generate-practice-question';
+import { dynamicallyAdjustDifficulty, type DynamicallyAdjustDifficultyInput, type DynamicallyAdjustDifficultyOutput } from '@/ai/flows/dynamically-adjust-difficulty';
+import { generateCareerRoadmap, type GenerateCareerRoadmapInput, type GenerateCareerRoadmapOutput } from '@/ai/flows/generate-career-roadmap';
+import { gradeEssay, type GradeEssayInput, type GradeEssayOutput } from '@/ai/flows/grade-essay';
+import { languageTutor, type LanguageTutorInput, type LanguageTutorOutput } from '@/ai/flows/language-tutor';
+import { generateLectureAudio, type GenerateLectureAudioInput, type GenerateLectureAudioOutput } from '@/ai/flows/generate-lecture-audio';
 
 
-export async function handleGradeEssay(input: GradeEssayInput): Promise<{ success: true, data: GradeEssayOutput } | { success: false, error: string }> {
+// Generic error handler for AI actions
+async function handleAIAction<I, O>(action: (input: I) => Promise<O>, input: I, actionName: string): Promise<{ success: true, data: O } | { success: false, error: string }> {
   try {
-    const result = await gradeEssay(input);
+    const result = await action(input);
     return { success: true, data: result };
   } catch (error) {
-    console.error('Error grading essay:', error);
-    return { success: false, error: 'An unexpected error occurred while grading the essay.' };
+    console.error(`Error in ${actionName}:`, error);
+    const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred.';
+    return { success: false, error: `An unexpected error occurred while running ${actionName.replace(/([A-Z])/g, ' $1').toLowerCase()}: ${errorMessage}` };
   }
 }
 
-export async function handleProvideFeedback(input: ProvideInstantFeedbackInput): Promise<{ success: true, data: ProvideInstantFeedbackOutput } | { success: false, error: string }> {
-  try {
-    const result = await provideInstantFeedback(input);
-    return { success: true, data: result };
-  } catch (error) {
-    console.error('Error providing feedback:', error);
-    return { success: false, error: 'An unexpected error occurred while providing feedback.' };
-  }
-}
+// AI Tutor
+export const handleGenerateLessonPlan = (input: GenerateLessonPlanInput) => handleAIAction(generateLessonPlan, input, 'generateLessonPlan');
 
-export async function handleGenerateQuestion(input: GenerateQuestionInput): Promise<{ success: true, data: GenerateQuestionOutput } | { success: false, error: string }> {
-  try {
-    const result = await generateQuestion(input);
-    return { success: true, data: result };
-  } catch (error) {
-    console.error('Error generating question:', error);
-    return { success: false, error: 'An unexpected error occurred while generating the question.' };
-  }
-}
+// Solver
+export const handleSolveProblem = (input: SolveProblemInput) => handleAIAction(solveProblem, input, 'solveProblem');
 
-export async function handleGenerateLearningContent(input: GenerateLearningContentInput): Promise<{ success: true, data: GenerateLearningContentOutput } | { success: false, error: string }> {
-  try {
-    const result = await generateLearningContent(input);
-    return { success: true, data: result };
-  } catch (error) {
-    console.error('Error generating learning content:', error);
-    return { success: false, error: 'An unexpected error occurred while generating learning content.' };
-  }
-}
+// Practice
+export const handleGeneratePracticeQuestion = (input: GeneratePracticeQuestionInput) => handleAIAction(generatePracticeQuestion, input, 'generatePracticeQuestion');
+export const handleDynamicallyAdjustDifficulty = (input: DynamicallyAdjustDifficultyInput) => handleAIAction(dynamicallyAdjustDifficulty, input, 'dynamicallyAdjustDifficulty');
 
-export async function handleSolveImageProblem(input: SolveImageProblemInput): Promise<{ success: true, data: SolveImageProblemOutput } | { success: false, error: string }> {
-  try {
-    const result = await solveImageProblem(input);
-    return { success: true, data: result };
-  } catch (error) {
-    console.error('Error solving image problem:', error);
-    return { success: false, error: 'An unexpected error occurred while solving the image problem.' };
-  }
-}
+// Career
+export const handleGenerateCareerRoadmap = (input: GenerateCareerRoadmapInput) => handleAIAction(generateCareerRoadmap, input, 'generateCareerRoadmap');
 
-export async function handleFindYoutubeVideo(input: FindYoutubeVideoInput): Promise<{ success: true, data: FindYoutubeVideoOutput } | { success: false, error: string }> {
-  try {
-    const result = await findYoutubeVideo(input);
-    return { success: true, data: result };
-  } catch (e: any) {
-    console.error('Error finding YouTube video:', e);
-    const error = e as Error;
-    return { success: false, error: error.message || 'An unexpected error occurred while finding the video.' };
-  }
-}
+// Essay
+export const handleGradeEssay = (input: GradeEssayInput) => handleAIAction(gradeEssay, input, 'gradeEssay');
 
-export async function handleGenerateCareerRoadmap(input: GenerateCareerRoadmapInput): Promise<{ success: true, data: GenerateCareerRoadmapOutput } | { success: false, error: string }> {
-  try {
-    const result = await generateCareerRoadmap(input);
-    return { success: true, data: result };
-  } catch (error) {
-    console.error('Error generating career roadmap:', error);
-    return { success: false, error: 'An unexpected error occurred while generating the career roadmap.' };
-  }
-}
+// Language
+export const handleLanguageTutor = (input: LanguageTutorInput) => handleAIAction(languageTutor, input, 'languageTutor');
+
+// Classroom
+export const handleGenerateLectureAudio = (input: GenerateLectureAudioInput) => handleAIAction(generateLectureAudio, input, 'generateLectureAudio');

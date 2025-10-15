@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -15,8 +15,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, Map, Briefcase, Sparkles, School, Info, ListPlus, Mic, MicOff, BookCopy, Code, Brain } from 'lucide-react';
 import Link from 'next/link';
 import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
-import { useEffect } from 'react';
-
 
 type Task = {
   id: number;
@@ -37,7 +35,7 @@ const popularRoles = [
     "Cybersecurity Analyst",
 ];
 
-const skillIcons = [BookCopy, Code, Brain];
+const skillIcons = [BookCopy, Code, Brain, School, Sparkles];
 
 export function CareerRoadmap() {
   const [roadmap, setRoadmap] = useState<GenerateCareerRoadmapOutput | null>(null);
@@ -85,19 +83,19 @@ export function CareerRoadmap() {
     if (!roadmap) return;
 
     try {
-      const existingTasks: Task[] = JSON.parse(localStorage.getItem('tasks') || '[]');
-      const newTasks: Task[] = roadmap.roadmap.map(skill => ({
+      const existingTasks: Task[] = JSON.parse(localStorage.getItem('study-goals') || '[]');
+      const newTasks: Task[] = roadmap.skills.map(skill => ({
         id: Date.now() + Math.random(), // Add randomness to avoid collision
         text: `Learn: ${skill.name}`,
         completed: false,
       }));
       
       const allTasks = [...newTasks.reverse(), ...existingTasks];
-      localStorage.setItem('tasks', JSON.stringify(allTasks));
+      localStorage.setItem('study-goals', JSON.stringify(allTasks));
       
       toast({
         title: "Success!",
-        description: `${roadmap.roadmap.length} skills have been added to your Study Goals.`,
+        description: `${roadmap.skills.length} skills have been added to your Study Goals.`,
       });
 
     } catch (error) {
@@ -191,35 +189,52 @@ export function CareerRoadmap() {
                     </Button>
                  </div>
                  <div className="relative pl-8 before:absolute before:inset-y-0 before:left-3 before:w-1 before:bg-primary/20">
-                    {roadmap.roadmap.map((skill, index) => {
-                        const Icon = skillIcons[index % skillIcons.length];
-                        return (
-                          <div key={index} className="relative mb-10 pl-8">
-                              <div className="absolute -left-1 top-2 h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center ring-8 ring-background">
-                                  <span className="font-bold">{index + 1}</span>
-                              </div>
-                              <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300">
-                                  <CardHeader>
-                                      <CardTitle className="font-headline text-2xl flex items-center gap-3">
-                                          <div className="p-2 bg-accent/20 rounded-lg">
-                                            <Icon className="w-6 h-6 text-accent" />
-                                          </div>
-                                          {skill.name}
-                                      </CardTitle>
-                                  </CardHeader>
-                                  <CardContent className="space-y-4">
-                                      <p className="text-muted-foreground leading-relaxed">{skill.description}</p>
-                                      <Link href={`/certifications?q=${encodeURIComponent(skill.suggestedCourseTopic)}`}>
-                                          <Button variant="secondary">
-                                              <School className="mr-2 h-4 w-4" />
-                                              Find courses on: {skill.suggestedCourseTopic}
-                                          </Button>
-                                       </Link>
-                                  </CardContent>
-                              </Card>
-                          </div>
-                        )
-                    })}
+                    <div className="space-y-10">
+                        <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 ml-8">
+                          <CardHeader>
+                              <CardTitle className="font-headline text-2xl flex items-center gap-3">
+                                  <div className="p-2 bg-accent/20 rounded-lg">
+                                    <Sparkles className="w-6 h-6 text-accent" />
+                                  </div>
+                                  Essential Skills
+                              </CardTitle>
+                          </CardHeader>
+                          <CardContent className="space-y-4">
+                            <ul className="grid md:grid-cols-2 gap-4">
+                                {roadmap.skills.map((skill, index) => {
+                                    const Icon = skillIcons[index % skillIcons.length];
+                                    return (
+                                    <li key={index} className="p-4 bg-background rounded-lg border">
+                                        <h4 className="font-semibold flex items-center gap-2 mb-1"><Icon className="w-4 h-4 text-primary"/>{skill.name}</h4>
+                                        <p className="text-sm text-muted-foreground">{skill.description}</p>
+                                    </li>
+                                    )
+                                })}
+                            </ul>
+                          </CardContent>
+                      </Card>
+                      <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300 ml-8">
+                          <CardHeader>
+                              <CardTitle className="font-headline text-2xl flex items-center gap-3">
+                                  <div className="p-2 bg-accent/20 rounded-lg">
+                                    <School className="w-6 h-6 text-accent" />
+                                  </div>
+                                  Recommended Courses
+                              </CardTitle>
+                          </CardHeader>
+                          <CardContent className="space-y-4">
+                              <p className="text-muted-foreground leading-relaxed">Here are some real online courses to get you started.</p>
+                               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                  {roadmap.courses.map((course, index) => (
+                                    <Link key={index} href={course.url} target="_blank" rel="noopener noreferrer" className="block p-4 rounded-lg border bg-background hover:bg-secondary/50 transition-colors">
+                                        <h4 className="font-semibold text-primary">{course.title}</h4>
+                                        <p className="text-sm text-muted-foreground">{course.provider}</p>
+                                    </Link>
+                                  ))}
+                               </div>
+                          </CardContent>
+                      </Card>
+                    </div>
                  </div>
             </div>
         )}

@@ -4,15 +4,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpen,
   FileText,
   LayoutDashboard,
   LogOut,
   Settings,
   Camera,
-  Award,
   Map,
-  ListTodo,
+  Users,
+  Languages,
+  BrainCircuit,
+  GraduationCap,
+  ClipboardCheck,
 } from "lucide-react";
 
 import {
@@ -33,12 +35,14 @@ import { Button } from "@/components/ui/button";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/learn", label: "Learning Session", icon: BookOpen },
-  { href: "/grade-essay", label: "Essay Grader", icon: FileText },
-  { href: "/image-solver", label: "Image Solver", icon: Camera },
-  { href: "/certifications", label: "Certifications", icon: Award },
+  { href: "/tutor", label: "AI Tutor", icon: BrainCircuit },
+  { href: "/solver", label: "Problem Solver", icon: Camera },
+  { href: "/practice", label: "Practice", icon: GraduationCap },
   { href: "/career-roadmap", label: "Career Roadmap", icon: Map },
-  { href: "/goals", label: "Study Goals", icon: ListTodo },
+  { href: "/goals", label: "Study Goals", icon: ClipboardCheck },
+  { href: "/grade-essay", label: "Essay Grader", icon: FileText },
+  { href: "/language", label: "Language Tutor", icon: Languages },
+  { href: "/virtual-classroom", label: "Classroom", icon: Users },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -58,7 +62,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                   asChild
-                  isActive={pathname === item.href}
+                  isActive={pathname.startsWith(item.href)}
                   tooltip={item.label}
                 >
                   <Link href={item.href}>
@@ -72,7 +76,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <SidebarFooter className="p-4">
             <div className="flex items-center gap-3">
               <Avatar className="h-10 w-10">
-                <AvatarImage src="https://placehold.co/100x100.png" alt="@student" data-ai-hint="student avatar" />
+                <AvatarImage src="https://picsum.photos/seed/1/100/100" alt="@student" data-ai-hint="student avatar" />
                 <AvatarFallback>M</AvatarFallback>
               </Avatar>
               <div className="flex-1 overflow-hidden group-data-[collapsible=icon]:hidden">
@@ -99,7 +103,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <header className="flex items-center justify-between p-4 border-b">
           <SidebarTrigger />
           <h1 className="text-xl font-semibold font-headline">
-            {navItems.find(item => item.href === pathname)?.label || "LearnSmart"}
+            {navItems.find(item => pathname.startsWith(item.href))?.label || "LearnSmart"}
           </h1>
           <Button variant="ghost" size="icon">
             <Settings className="h-5 w-5" />

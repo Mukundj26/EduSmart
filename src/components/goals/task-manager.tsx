@@ -13,6 +13,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ListTodo, Trash2, Plus, Info, Mic, MicOff } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
+import { DatePicker } from '@/components/ui/date-picker';
+import { format, isPast, isToday } from 'date-fns';
 
 const TaskSchema = z.object({
   text: z.string().min(3, 'Task must be at least 3 characters long.').max(100, 'Task must be 100 characters or less.'),
@@ -22,11 +24,13 @@ type Task = {
   id: number;
   text: string;
   completed: boolean;
+  deadline?: Date;
 };
 
 export function TaskManager() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all');
+  const [newGoalDeadline, setNewGoalDeadline] = useState<Date | undefined>();
   
   const { transcript, isListening, startListening, stopListening } = useSpeechRecognition();
   const form = useForm<z.infer<typeof TaskSchema>>({
@@ -42,9 +46,15 @@ export function TaskManager() {
 
   useEffect(() => {
     try {
-      const savedTasks = localStorage.getItem('tasks');
+      const savedTasks = localStorage.getItem('study-goals');
       if (savedTasks) {
-        setTasks(JSON.parse(savedTasks));
+         const parsedTasks = JSON.parse(savedTasks, (key, value) => {
+            if (key === 'deadline' && typeof value === 'string') {
+                return new Date(value);
+            }
+            return value;
+        });
+        setTasks(parsedTasks);
       }
     } catch (error) {
         console.error("Failed to parse tasks from localStorage", error);
@@ -53,7 +63,7 @@ export function TaskManager() {
 
   useEffect(() => {
     try {
-        localStorage.setItem('tasks', JSON.stringify(tasks));
+        localStorage.setItem('study-goals', JSON.stringify(tasks));
     } catch (error) {
         console.error("Failed to save tasks to localStorage", error);
     }
@@ -66,9 +76,11 @@ export function TaskManager() {
       id: Date.now(),
       text: data.text,
       completed: false,
+      deadline: newGoalDeadline,
     };
     setTasks((prev) => [newTask, ...prev]);
     form.reset();
+    setNewGoalDeadline(undefined);
   }
 
   const toggleTask = (id: number) => {
@@ -87,6 +99,13 @@ export function TaskManager() {
 
   const completedCount = tasks.filter(t => t.completed).length;
   const totalCount = tasks.length;
+  
+  const getDeadlineColor = (deadline?: Date) => {
+    if (!deadline) return '';
+    if (isPast(deadline) && !isToday(deadline)) return 'text-red-500';
+    if (isToday(deadline)) return 'text-orange-500';
+    return 'text-muted-foreground';
+  }
 
   return (
     <div className="space-y-8">
@@ -106,12 +125,12 @@ export function TaskManager() {
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-start gap-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col sm:flex-row items-start gap-4">
               <FormField
                 control={form.control}
                 name="text"
                 render={({ field }) => (
-                  <FormItem className="flex-grow">
+                  <FormItem className="flex-grow w-full">
                     <FormLabel className="sr-only">New Task</FormLabel>
                     <FormControl>
                      <div className="relative">
@@ -132,10 +151,13 @@ export function TaskManager() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" size="icon">
-                <Plus className="h-5 w-5" />
-                <span className="sr-only">Add Task</span>
-              </Button>
+              <div className="flex gap-2 self-start">
+                <DatePicker date={newGoalDeadline} setDate={setNewGoalDeadline} />
+                <Button type="submit" size="icon">
+                    <Plus className="h-5 w-5" />
+                    <span className="sr-only">Add Task</span>
+                </Button>
+              </div>
             </form>
           </Form>
         </CardContent>
@@ -174,7 +196,14 @@ export function TaskManager() {
                                 onCheckedChange={() => toggleTask(task.id)}
                                 className="mr-4"
                             />
-                            <label htmlFor={`task-${task.id}`} className={`flex-1 ${task.completed ? 'line-through text-muted-foreground' : ''}`}>{task.text}</label>
+                            <div className="flex-1">
+                                <label htmlFor={`task-${task.id}`} className={`${task.completed ? 'line-through text-muted-foreground' : ''}`}>{task.text}</label>
+                                 {task.deadline && (
+                                    <p className={`text-xs ${getDeadlineColor(task.deadline)}`}>
+                                        Due: {format(task.deadline, 'PPP')}
+                                    </p>
+                                )}
+                            </div>
                             <Button variant="ghost" size="icon" onClick={() => deleteTask(task.id)} className="text-muted-foreground hover:text-destructive">
                                 <Trash2 className="w-4 h-4"/>
                             </Button>
