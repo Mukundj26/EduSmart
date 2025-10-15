@@ -45,8 +45,8 @@ export default function DashboardPage() {
     <div className="space-y-8">
       {quote && (
         <Card className="bg-accent/50 border-accent/30 text-center">
-            <CardContent className="p-6">
-                <Quote className="mx-auto h-8 w-8 text-accent mb-4" />
+            <CardContent className="p-4">
+                <Quote className="mx-auto h-6 w-6 text-accent mb-2" />
                 <p className="text-base font-medium text-foreground/90">"{quote.quote}"</p>
                 <p className="text-muted-foreground mt-2">- {quote.author}</p>
             </CardContent>
