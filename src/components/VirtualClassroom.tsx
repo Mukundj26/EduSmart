@@ -13,6 +13,7 @@ import placeholderImages from '@/lib/placeholder-images.json';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Textarea } from './ui/textarea';
 import { handleGenerateLectureAudio } from '@/app/actions';
+import { Label } from '@/components/ui/label';
 
 type ChatMessage = {
     sender: string;
