@@ -53,16 +53,16 @@ export default function DashboardPage() {
         </Card>
       )}
 
-      <Card className="shadow-lg bg-gradient-to-r from-primary to-blue-400 text-primary-foreground p-6 md:p-8">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+      <Card className="shadow-lg bg-gradient-to-r from-primary to-blue-400 text-primary-foreground p-6">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex-1">
-            <h1 className="text-3xl md:text-4xl font-bold font-headline tracking-tight text-primary-foreground">Welcome back, Mukund!</h1>
-            <p className="text-primary-foreground/90 mt-2 max-w-xl">
-              Your personalized learning journey continues here. What will you master today?
+            <h1 className="text-2xl md:text-3xl font-bold font-headline tracking-tight text-primary-foreground">Welcome back, Mukund!</h1>
+            <p className="text-primary-foreground/90 mt-1 max-w-xl text-sm">
+              Ready to continue your learning journey?
             </p>
           </div>
           <Link href="/practice">
-            <Button size="lg" variant="secondary" className="shadow-lg text-lg py-6 px-8 rounded-full group">
+            <Button variant="secondary" className="shadow-md rounded-full group">
               Start a Practice Session <MoveRight className="ml-2 transition-transform group-hover:translate-x-1"/>
             </Button>
           </Link>
