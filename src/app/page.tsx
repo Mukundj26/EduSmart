@@ -14,7 +14,7 @@ export default function LoginPage() {
             <div className="flex justify-center mb-4">
                <Logo />
             </div>
-            <CardTitle className="text-2xl font-headline">Welcome to LearnSmart</CardTitle>
+            <CardTitle className="text-2xl font-headline">Welcome to EduSmart</CardTitle>
             <CardDescription>Enter your credentials to access your personalized learning dashboard.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

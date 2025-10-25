@@ -82,7 +82,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   <AvatarFallback>M</AvatarFallback>
                 </Avatar>
               </Link>
-              <div className="flex flex-col overflow-hidden group-data-[collapsible=icon]:hidden">
+              <div className="flex flex-col overflow-hidden">
                 <Link href="/settings">
                   <p className="font-semibold truncate">Mukund</p>
                   <p className="text-xs text-muted-foreground truncate">
@@ -109,7 +109,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <header className="flex items-center justify-between p-4 border-b">
           <SidebarTrigger />
           <h1 className="text-xl font-semibold font-headline">
-            {navItems.find(item => pathname.startsWith(item.href))?.label || "LearnSmart"}
+            {navItems.find(item => pathname.startsWith(item.href))?.label || "EduSmart"}
           </h1>
           <Button asChild variant="ghost" size="icon">
             <Link href="/settings">
